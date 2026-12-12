@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>وصلها — مقترحات اللوجو</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{--teal:#12433B;--teal2:#1B6153;--gold:#F4B942;--cream:#FAF6EE}
@@ -14,9 +12,12 @@
   .card{background:var(--cream);border-radius:24px;display:grid;place-items:center;box-shadow:0 12px 34px -22px rgba(16,27,24,.55)}
   .sq{width:512px;height:512px}
   .ci{width:300px;height:300px;border-radius:50%}
-  .lock{display:flex;flex-direction:column;align-items:center;gap:24px}
-  .word{font-weight:900;font-size:112px;line-height:.95;color:var(--teal);transform:skewX(-7deg);letter-spacing:-1px;white-space:nowrap}
-  .sub{font-weight:700;font-size:22px;color:var(--teal2);margin-top:12px;transform:skewX(7deg);text-align:center}
+  .lock{display:flex;flex-direction:column;align-items:center;gap:22px}
+  .word{font-weight:900;font-size:106px;line-height:1.05;color:var(--teal);letter-spacing:-1px;white-space:nowrap}
+  .swipe{width:150px;height:11px;border-radius:9px;background:var(--gold);transform:skewX(-22deg);margin-top:6px}
+  .swipe2{width:96px;height:11px;border-radius:9px;background:var(--gold);opacity:.55;transform:skewX(-22deg);margin-top:7px}
+  .sub{font-weight:700;font-size:22px;color:var(--teal2);margin-top:12px;text-align:center}
+  .wm{display:flex;flex-direction:column;align-items:center}
 </style>
 </head>
 <body>
@@ -26,48 +27,38 @@
   <div class="card sq" id="A1">
     <div class="lock">
       <svg width="330" height="215" viewBox="0 0 330 215" fill="none">
-        <g stroke="#F4B942" stroke-width="10" stroke-linecap="round">
-          <path d="M8 96h44"/><path d="M20 126h30"/><path d="M2 156h26"/>
-        </g>
-        <!-- شنطة التوصيل -->
-        <rect x="70" y="52" width="72" height="66" rx="14" fill="#12433B"/>
-        <path d="M88 86l12 13 24-27" stroke="#F4B942" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- الراكب -->
-        <path d="M150 118l40-34" stroke="#12433B" stroke-width="26" stroke-linecap="round"/>
-        <circle cx="204" cy="66" r="21" fill="#F4B942"/>
-        <path d="M188 60c3-13 24-15 31-4" stroke="#12433B" stroke-width="7" stroke-linecap="round"/>
-        <path d="M196 82l24 20" stroke="#12433B" stroke-width="13" stroke-linecap="round"/>
-        <path d="M152 120l-6 30" stroke="#12433B" stroke-width="15" stroke-linecap="round"/>
-        <!-- السكوتر -->
-        <path d="M84 152h108" stroke="#12433B" stroke-width="13" stroke-linecap="round"/>
-        <path d="M96 150l10-34h34" stroke="#12433B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M222 152l-14-40h-22" stroke="#12433B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M222 112h-26" stroke="#12433B" stroke-width="11" stroke-linecap="round"/>
-        <circle cx="96" cy="170" r="24" fill="#12433B"/><circle cx="96" cy="170" r="9" fill="#FAF6EE"/>
-        <circle cx="216" cy="170" r="24" fill="#12433B"/><circle cx="216" cy="170" r="9" fill="#FAF6EE"/>
+        <g stroke="#F4B942" stroke-width="10" stroke-linecap="round"><path d="M6 92h42"/><path d="M18 122h28"/><path d="M2 152h24"/></g>
+        <rect x="74" y="48" width="72" height="66" rx="15" fill="#12433B"/>
+        <path d="M92 82l13 13 25-28" stroke="#F4B942" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M140 122l28-36" stroke="#12433B" stroke-width="27" stroke-linecap="round"/>
+        <circle cx="182" cy="70" r="20" fill="#F4B942"/>
+        <path d="M166 62c4-13 26-14 32-2" stroke="#12433B" stroke-width="7" stroke-linecap="round"/>
+        <path d="M170 92l30 18" stroke="#12433B" stroke-width="12" stroke-linecap="round"/>
+        <path d="M140 124l-14 26" stroke="#12433B" stroke-width="15" stroke-linecap="round"/>
+        <path d="M92 152h120" stroke="#12433B" stroke-width="14" stroke-linecap="round"/>
+        <path d="M212 152l-16-40h-26" stroke="#12433B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M196 112h30" stroke="#12433B" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="92" cy="170" r="23" fill="#12433B"/><circle cx="92" cy="170" r="8" fill="#FAF6EE"/>
+        <circle cx="212" cy="170" r="23" fill="#12433B"/><circle cx="212" cy="170" r="8" fill="#FAF6EE"/>
       </svg>
-      <div style="text-align:center">
-        <div class="word">وصلها</div>
-        <div class="sub">طلبات كفر الزيات</div>
-      </div>
+      <div class="wm"><div class="word">وصلها</div><div class="swipe"></div><div class="swipe2"></div><div class="sub">طلبات كفر الزيات</div></div>
     </div>
   </div>
   <div class="card ci" id="A2">
     <svg width="230" height="150" viewBox="0 0 330 215" fill="none">
-      <g stroke="#F4B942" stroke-width="10" stroke-linecap="round"><path d="M8 96h44"/><path d="M20 126h30"/><path d="M2 156h26"/></g>
-      <rect x="70" y="52" width="72" height="66" rx="14" fill="#12433B"/>
-      <path d="M88 86l12 13 24-27" stroke="#F4B942" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M150 118l40-34" stroke="#12433B" stroke-width="26" stroke-linecap="round"/>
-      <circle cx="204" cy="66" r="21" fill="#F4B942"/>
-      <path d="M188 60c3-13 24-15 31-4" stroke="#12433B" stroke-width="7" stroke-linecap="round"/>
-      <path d="M196 82l24 20" stroke="#12433B" stroke-width="13" stroke-linecap="round"/>
-      <path d="M152 120l-6 30" stroke="#12433B" stroke-width="15" stroke-linecap="round"/>
-      <path d="M84 152h108" stroke="#12433B" stroke-width="13" stroke-linecap="round"/>
-      <path d="M96 150l10-34h34" stroke="#12433B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M222 152l-14-40h-22" stroke="#12433B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M222 112h-26" stroke="#12433B" stroke-width="11" stroke-linecap="round"/>
-      <circle cx="96" cy="170" r="24" fill="#12433B"/><circle cx="96" cy="170" r="9" fill="#FAF6EE"/>
-      <circle cx="216" cy="170" r="24" fill="#12433B"/><circle cx="216" cy="170" r="9" fill="#FAF6EE"/>
+      <g stroke="#F4B942" stroke-width="10" stroke-linecap="round"><path d="M6 92h42"/><path d="M18 122h28"/><path d="M2 152h24"/></g>
+      <rect x="74" y="48" width="72" height="66" rx="15" fill="#12433B"/>
+      <path d="M92 82l13 13 25-28" stroke="#F4B942" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M140 122l28-36" stroke="#12433B" stroke-width="27" stroke-linecap="round"/>
+      <circle cx="182" cy="70" r="20" fill="#F4B942"/>
+      <path d="M166 62c4-13 26-14 32-2" stroke="#12433B" stroke-width="7" stroke-linecap="round"/>
+      <path d="M170 92l30 18" stroke="#12433B" stroke-width="12" stroke-linecap="round"/>
+      <path d="M140 124l-14 26" stroke="#12433B" stroke-width="15" stroke-linecap="round"/>
+      <path d="M92 152h120" stroke="#12433B" stroke-width="14" stroke-linecap="round"/>
+      <path d="M212 152l-16-40h-26" stroke="#12433B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M196 112h30" stroke="#12433B" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="92" cy="170" r="23" fill="#12433B"/><circle cx="92" cy="170" r="8" fill="#FAF6EE"/>
+      <circle cx="212" cy="170" r="23" fill="#12433B"/><circle cx="212" cy="170" r="8" fill="#FAF6EE"/>
     </svg>
   </div>
 </div>
@@ -76,52 +67,44 @@
 <div class="row">
   <div class="card sq" id="B1">
     <div class="lock">
-      <svg width="250" height="220" viewBox="0 0 260 220" fill="none">
-        <g stroke="#F4B942" stroke-width="10" stroke-linecap="round"><path d="M4 96h30"/><path d="M14 126h20"/></g>
-        <rect x="58" y="64" width="150" height="132" rx="26" fill="#12433B"/>
-        <path d="M58 118h150" stroke="#FAF6EE" stroke-width="7" opacity=".28"/>
-        <path d="M92 64V52a30 30 0 0 1 60 0v12" stroke="#12433B" stroke-width="14" stroke-linecap="round"/>
-        <path d="M104 138l22 22 44-46" stroke="#F4B942" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+      <svg width="250" height="215" viewBox="0 0 260 215" fill="none">
+        <g stroke="#F4B942" stroke-width="10" stroke-linecap="round"><path d="M4 92h28"/><path d="M14 122h18"/></g>
+        <rect x="60" y="60" width="148" height="134" rx="26" fill="#12433B"/>
+        <path d="M60 116h148" stroke="#FAF6EE" stroke-width="7" opacity=".3"/>
+        <path d="M94 60V48a28 28 0 0 1 56 0v12" stroke="#12433B" stroke-width="14" stroke-linecap="round"/>
+        <path d="M104 136l22 22 44-46" stroke="#F4B942" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <div style="text-align:center">
-        <div class="word">وصلها</div>
-        <div class="sub">طلبات كفر الزيات</div>
-      </div>
+      <div class="wm"><div class="word">وصلها</div><div class="swipe"></div><div class="swipe2"></div><div class="sub">طلبات كفر الزيات</div></div>
     </div>
   </div>
   <div class="card ci" id="B2">
-    <svg width="180" height="160" viewBox="0 0 260 220" fill="none">
-      <rect x="58" y="64" width="150" height="132" rx="26" fill="#12433B"/>
-      <path d="M58 118h150" stroke="#FAF6EE" stroke-width="7" opacity=".28"/>
-      <path d="M92 64V52a30 30 0 0 1 60 0v12" stroke="#12433B" stroke-width="14" stroke-linecap="round"/>
-      <path d="M104 138l22 22 44-46" stroke="#F4B942" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <svg width="175" height="160" viewBox="0 0 260 215" fill="none">
+      <rect x="60" y="60" width="148" height="134" rx="26" fill="#12433B"/>
+      <path d="M60 116h148" stroke="#FAF6EE" stroke-width="7" opacity=".3"/>
+      <path d="M94 60V48a28 28 0 0 1 56 0v12" stroke="#12433B" stroke-width="14" stroke-linecap="round"/>
+      <path d="M104 136l22 22 44-46" stroke="#F4B942" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </div>
 </div>
 
-<!-- C: شطبة السرعة -->
+<!-- C: دبوس التوصيل -->
 <div class="row">
   <div class="card sq" id="C1">
     <div class="lock">
       <div style="width:220px;height:220px;border-radius:56px;background:var(--teal);display:grid;place-items:center">
-        <svg width="150" height="150" viewBox="0 0 150 150" fill="none">
-          <path d="M18 118h34a10 10 0 0 0 0-20H38a10 10 0 0 1 0-20h34" stroke="#FAF6EE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M74 96h26a10 10 0 0 0 0-20H86" stroke="#FAF6EE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
-          <path d="M104 34l24 22-24 22" stroke="#F4B942" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="145" height="150" viewBox="0 0 160 170" fill="none">
+          <path d="M80 14c31 0 56 25 56 56 0 42-56 86-56 86S24 112 24 70c0-31 25-56 56-56z" fill="#FAF6EE"/>
+          <path d="M58 72l15 16 30-32" stroke="#12433B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div style="text-align:center">
-        <div class="word">وصلها</div>
-        <div class="sub">طلبات كفر الزيات</div>
-      </div>
+      <div class="wm"><div class="word">وصلها</div><div class="swipe"></div><div class="swipe2"></div><div class="sub">طلبات كفر الزيات</div></div>
     </div>
   </div>
   <div class="card ci" id="C2">
     <div style="width:250px;height:250px;border-radius:50%;background:var(--teal);display:grid;place-items:center">
-      <svg width="140" height="140" viewBox="0 0 150 150" fill="none">
-        <path d="M18 118h34a10 10 0 0 0 0-20H38a10 10 0 0 1 0-20h34" stroke="#FAF6EE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M74 96h26a10 10 0 0 0 0-20H86" stroke="#FAF6EE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
-        <path d="M104 34l24 22-24 22" stroke="#F4B942" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <svg width="135" height="145" viewBox="0 0 160 170" fill="none">
+        <path d="M80 14c31 0 56 25 56 56 0 42-56 86-56 86S24 112 24 70c0-31 25-56 56-56z" fill="#FAF6EE"/>
+        <path d="M58 72l15 16 30-32" stroke="#12433B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
   </div>

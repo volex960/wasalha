@@ -1,0 +1,13 @@
+{
+  "name": "وصلها — طلبات كفر الزيات",
+  "short_name": "وصلها",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#12433B",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

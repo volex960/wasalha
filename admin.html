@@ -229,7 +229,7 @@
 
   /* ---------- المحلات ---------- */
   function renderStores(host) {
-    if (!merchants.length) { host.innerHTML = '<div class="empty"><div class="ic">🏪</div><b>مفيش محلات مسجلة</b><span>لما محل يسجل هيظهر هنا للموافقة.</span></div>'; return; }
+    var emptyBox = '<div class="empty"><div class="ic">🏪</div><b>مفيش محلات مسجلة</b><span>لما محل يسجل هيظهر هنا للموافقة.</span></div>';
     var rows = merchants.map(function (m) {
       var st = m.status || 'pending';
       var cls = st === 'approved' ? 'ok' : (st === 'rejected' ? 'bad' : '');
@@ -243,7 +243,10 @@
           (st !== 'rejected' ? '<button class="btn" data-no="' + esc(m.id) + '">رفض</button>' : '') +
         '</td></tr>';
     }).join('');
-    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>الموبايل</th><th>الحالة</th><th class="mob-hide">التسجيل</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + catalogSection();
+    var merchantsBlock = merchants.length
+      ? '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>الموبايل</th><th>الحالة</th><th class="mob-hide">التسجيل</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      : emptyBox;
+    host.innerHTML = merchantsBlock + catalogSection();
     function set(id, status) {
       db.collection('wasalha').doc('merchants').collection('list').doc(id).set({ status: status, reviewedAt: new Date().toISOString() }, { merge: true })
         .then(function () { var m = merchants.filter(function (x) { return x.id === id; })[0]; if (m) m.status = status; toast('اتحفظ'); renderAll(); })

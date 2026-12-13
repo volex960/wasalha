@@ -56,7 +56,10 @@
       <h1 id="storeName">لوحة المحل</h1>
       <small id="storeMeta">…</small>
     </div>
-    <span class="pill" id="newCount">0 طلب جديد</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="pill" id="newCount">0 طلب جديد</span>
+      <button id="logout" style="border:1px solid #E4D9C8;background:#fff;border-radius:10px;padding:8px 11px;font:700 12.5px/1 inherit;cursor:pointer">خروج</button>
+    </div>
   </div>
 
   <div class="tabs">
@@ -265,6 +268,9 @@
       document.getElementById("tab-stock").style.display = k === "stock" ? "block" : "none";
       document.getElementById("tab-money").style.display = k === "money" ? "block" : "none";
     });
+  });
+  document.getElementById("logout").addEventListener("click", function () {
+    var a = A.auth(); if (a) a.signOut().then(function () { location.href = "merchant.html"; });
   });
   document.getElementById("bell").addEventListener("click", function () {
     document.querySelector('.tab[data-tab="orders"]').click(); window.scrollTo(0, 0);

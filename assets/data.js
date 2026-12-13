@@ -12,7 +12,16 @@ const CONFIG = {
     signups: 'wasalha-kz-signups-91a6c3'
   },
   // رقم الإدارة (واتساب) — يتحدد لما أحمد يبعته.
-  ownerWhatsApp: ''
+  ownerWhatsApp: '',
+  // تحميل التطبيق: سيب url فاضي لحد ما الـAPK يترفع، أو حط لينك المتجر هنا
+  // (APKPure / Aptoide / Google Play) — نفس المكان بيتغير من غير كود.
+  app: {
+    url: '',
+    label: 'حمّل تطبيق وصلها',
+    store: '',
+    note: 'التطبيق بيشتغل على أندرويد ٦ وأحدث — نفس حسابك ونفس الطلبات.',
+    soon: 'التطبيق تحت التجهيز — قريبًا'
+  }
 };
 
 const CATEGORIES = [

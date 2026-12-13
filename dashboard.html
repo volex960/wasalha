@@ -73,12 +73,12 @@
 
 <script src="assets/config.js?v=2"></script>
 <script src="assets/catalog.js?v=1"></script>
-<script src="assets/store-lib.js?v=1"></script>
+<script src="assets/store-lib.js?v=2"></script>
 <script>
 (function () {
   var A = window.WASALHA, DB = A.DB, CFG = A.CFG, ST = A.STATUS;
   var $ = function (s) { return document.querySelector(s); };
-  var storeId = null, store = null, audioCtx = null;
+  var storeId = null, store = null, audioCtx = null, orderKey = null;
 
   function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(function () { t.style.display = "none"; }, 2200); }
   function beep() {
@@ -110,7 +110,7 @@
   }
 
   function renderOrders() {
-    var orders = DB.ordersOf(storeId);
+    var orders = DB.ordersOf(orderKey);
     var wrap = document.getElementById("tab-orders");
     var fresh = orders.filter(function (o) { return o.status === "new"; }).length;
     document.getElementById("newCount").textContent = fresh + " طلب جديد";
@@ -151,7 +151,8 @@
 
   function catalogStore() {
     var all = window.WASALHA_STORES || [];
-    for (var i = 0; i < all.length; i++) if (all[i].id === storeId) return all[i];
+    for (var i = 0; i < all.length; i++) if (all[i].id === (store && store.catalogId)) return all[i];
+    for (var j = 0; j < all.length; j++) if (all[j].id === storeId) return all[j];
     return null;
   }
 
@@ -179,24 +180,24 @@
     wrap.innerHTML = html;
     wrap.querySelectorAll("input[data-item]").forEach(function (inp) {
       inp.addEventListener("change", function () {
-        DB.setStock(storeId, inp.getAttribute("data-item"), { qty: Math.max(0, +inp.value || 0) });
+        DB.setStock(orderKey, inp.getAttribute("data-item"), { qty: Math.max(0, +inp.value || 0) });
         toast("اتحفظ المخزون");
       });
     });
     wrap.querySelectorAll("[data-av]").forEach(function (b) {
       b.addEventListener("click", function () {
         var to = b.getAttribute("data-v") === "1";
-        DB.setStock(storeId, b.getAttribute("data-av"), { available: to });
+        DB.setStock(orderKey, b.getAttribute("data-av"), { available: to });
         renderStock();
       });
     });
   }
 
   function renderMoney() {
-    var orders = DB.ordersOf(storeId);
+    var orders = DB.ordersOf(orderKey);
     var s = A.periodSummary(orders, 30);
     var pct = CFG.commission_percent || 5;
-    var key = storeId + "|" + new Date().toISOString().slice(0, 7);
+    var key = orderKey + "|" + new Date().toISOString().slice(0, 7);
     var stm = DB.statements()[key] || {};
     var wrap = document.getElementById("tab-money");
     wrap.innerHTML = '<div class="card"><b>آخر ٣٠ يوم</b>' +
@@ -217,9 +218,9 @@
 
   /* ---------- لحظي: ntfy SSE + polling كل ١٠ ثواني ---------- */
   var seen = {};
-  DB.ordersOf(storeId).forEach(function (o) { seen[o.id] = 1; });
+  DB.ordersOf(orderKey).forEach(function (o) { seen[o.id] = 1; });
   function incoming(o) {
-    if (!o || !o.id || seen[o.id] || o.storeId !== storeId) return;
+    if (!o || !o.id || seen[o.id] || o.storeId !== orderKey) return;
     seen[o.id] = 1;
     DB.addOrder(o); beep(); renderOrders(); renderMoney();
     toast("طلب جديد " + o.id + " · " + A.money(o.total));
@@ -240,7 +241,7 @@
     var auth = A.auth();
     auth.onAuthStateChanged(function (u) {
       if (!u) { location.href = "merchant.html"; return; }
-      storeId = u.uid; store = DB.store(storeId);
+      storeId = u.uid; store = DB.store(storeId); orderKey = (store && store.catalogId) || storeId;
       if (!store) { location.href = "merchant.html"; return; }
       document.getElementById("storeName").textContent = store.name;
       document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;

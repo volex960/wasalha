@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصلها — تسجيل محل</title>
+<link rel="icon" href="assets/brand/app-icon-96.png">
+<link rel="stylesheet" href="assets/style.css?v=7">
+<style>
+  .auth-wrap{max-width:520px;margin:0 auto;padding:18px 16px 60px}
+  .auth-card{background:#fff;border:1px solid #EFE6D8;border-radius:20px;padding:20px;box-shadow:0 18px 40px -30px rgba(0,0,0,.35)}
+  .auth-card h1{font-size:22px;margin:4px 0 4px}
+  .auth-card p.sub{color:#6B6257;font-size:13.5px;margin:0 0 18px}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#3B3630}
+  .fld input{width:100%;padding:13px 14px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;background:#FDFBF7}
+  .fld input:focus{outline:2px solid #FF6E01;outline-offset:1px;border-color:#FF6E01}
+  .fld small{display:block;color:#8A8074;font-size:11.5px;margin-top:5px}
+  .btn-main{width:100%;padding:14px;border:0;border-radius:14px;background:#C2410C;color:#fff;font:700 15px/1 inherit;margin-top:6px;cursor:pointer}
+  .btn-main[disabled]{opacity:.6}
+  .btn-ghost{width:100%;padding:13px;border:1px solid #E4D9C8;border-radius:14px;background:#fff;color:#3B3630;font:700 14px/1 inherit;margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .sep{display:flex;align-items:center;gap:10px;color:#9A9084;font-size:12px;margin:16px 0 6px}
+  .sep:before,.sep:after{content:"";flex:1;height:1px;background:#EDE3D4}
+  .err{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+  .ok{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+  .switch{text-align:center;font-size:13.5px;margin-top:16px;color:#6B6257}
+  .switch a{color:#C2410C;font-weight:700;text-decoration:none}
+  .pending{text-align:center;padding:34px 18px}
+  .pending .big{font-size:44px;margin-bottom:10px}
+  .pending h2{font-size:20px;margin:0 0 8px}
+  .pending p{color:#6B6257;font-size:14px;line-height:1.7;margin:0 auto 18px;max-width:340px}
+  .tag{display:inline-block;background:#FFF3E6;color:#C2410C;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar__in">
+  <a class="logo" href="./" aria-label="وصلها">
+    <span class="logo__mark"><img src="assets/brand/bike.png" alt=""></span>
+    <span class="logo__txt"><span class="logo__name">وصلها</span><span class="logo__sub">توصيل طلبات كفر الزيات</span></span>
+  </a>
+</div></header>
+
+<main class="auth-wrap">
+  <div class="err" id="err"></div>
+  <div class="ok" id="ok"></div>
+
+  <!-- تسجيل محل جديد -->
+  <section class="auth-card" id="signupCard">
+    <h1>سجّل محلك في وصلها</h1>
+    <p class="sub">محلك يوصلك طلبات العملاء على لوحة خاصة بيه، وتدير منها أصنافك ومخزونك.</p>
+    <form id="signupForm" autocomplete="on">
+      <div class="fld"><label for="sname">اسم المحل</label>
+        <input id="sname" name="sname" required placeholder="مثال: مطعم الدمشقي" autocomplete="organization"></div>
+      <div class="fld"><label for="suser">اسم المستخدم</label>
+        <input id="suser" name="suser" required placeholder="wasalha_store" autocomplete="username"><small>حروف إنجليزي أو أرقام، من غير مسافات</small></div>
+      <div class="fld"><label for="semail">الإيميل</label>
+        <input id="semail" name="semail" type="email" required placeholder="store@example.com" autocomplete="email"></div>
+      <div class="fld"><label for="spass">كلمة السر</label>
+        <input id="spass" name="spass" type="password" required minlength="6" placeholder="٦ حروف على الأقل" autocomplete="new-password"></div>
+      <button class="btn-main" id="signupBtn" type="submit">تسجيل المحل</button>
+    </form>
+    <div class="sep">أو</div>
+    <button class="btn-ghost" id="googleBtn" type="button">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18">
+      التسجيل بجوجل
+    </button>
+    <p class="switch">عندك حساب بالفعل؟ <a href="#" id="toLogin">تسجيل الدخول</a></p>
+  </section>
+
+  <!-- تسجيل الدخول -->
+  <section class="auth-card" id="loginCard" style="display:none">
+    <h1>تسجيل دخول المحل</h1>
+    <p class="sub">ادخل بإيميل المحل وكلمة السر، أو بجوجل.</p>
+    <form id="loginForm">
+      <div class="fld"><label for="lemail">الإيميل</label>
+        <input id="lemail" type="email" required autocomplete="email" placeholder="store@example.com"></div>
+      <div class="fld"><label for="lpass">كلمة السر</label>
+        <input id="lpass" type="password" required autocomplete="current-password"></div>
+      <button class="btn-main" id="loginBtn" type="submit">دخول</button>
+    </form>
+    <button class="btn-ghost" id="googleBtn2" type="button">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18">
+      الدخول بجوجل
+    </button>
+    <p class="switch"><a href="#" id="forgot">نسيت كلمة السر؟</a> · <a href="#" id="toSignup">حساب جديد</a></p>
+  </section>
+
+  <!-- خطوة استكمال بيانات حساب جوجل -->
+  <section class="auth-card" id="completeCard" style="display:none">
+    <h1>كمّل بيانات محلك</h1>
+    <p class="sub">حساب جوجل اتسجل. باقي اسم المحل واسم المستخدم.</p>
+    <form id="completeForm">
+      <div class="fld"><label for="cname">اسم المحل</label><input id="cname" required></div>
+      <div class="fld"><label for="cuser">اسم المستخدم</label><input id="cuser" required></div>
+      <button class="btn-main" type="submit">خلّص التسجيل</button>
+    </form>
+  </section>
+
+  <!-- محلك مستني موافقة -->
+  <section class="auth-card pending" id="pendingCard" style="display:none">
+    <div class="big">⏳</div>
+    <h2>محلك مستني موافقة</h2>
+    <p>استلمنا طلب تسجيل <b id="pendingName"></b>. بنراجع البيانات وبنعتمد المحل، وهيوصلك إشعار أول ما يتفتح. عادةً خلال يوم.</p>
+    <span class="tag" id="pendingCode"></span>
+    <button class="btn-ghost" id="logoutBtn" type="button">تسجيل خروج</button>
+  </section>
+</main>
+
+<script src="assets/config.js?v=2"></script>
+<script src="assets/store-lib.js?v=1"></script>
+<script>
+(function () {
+  var A = window.WASALHA, DB = A.DB, auth = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function err(m) { var e = $("err"); e.textContent = m; e.style.display = "block"; $("ok").style.display = "none"; window.scrollTo(0, 0); }
+  function ok(m) { var e = $("ok"); e.textContent = m; e.style.display = "block"; $("err").style.display = "none"; window.scrollTo(0, 0); }
+  function clearMsg() { $("err").style.display = "none"; $("ok").style.display = "none"; }
+  function friendly(e) {
+    var c = (e && e.code) || "";
+    if (c.indexOf("email-already-in-use") > -1) return "الإيميل ده متسجل قبل كده. جرّب تسجيل الدخول.";
+    if (c.indexOf("invalid-email") > -1) return "الإيميل مش صح.";
+    if (c.indexOf("weak-password") > -1) return "كلمة السر ضعيفة — ٦ حروف على الأقل.";
+    if (c.indexOf("wrong-password") > -1 || c.indexOf("invalid-credential") > -1) return "الإيميل أو كلمة السر غلط.";
+    if (c.indexOf("user-not-found") > -1) return "مفيش حساب بالإيميل ده. سجّل محلك الأول.";
+    if (c.indexOf("too-many-requests") > -1) return "محاولات كتير. استنى شوية وجرب تاني.";
+    if (c.indexOf("popup-closed") > -1) return "قفلت نافذة جوجل قبل ما تكمّل.";
+    if (c.indexOf("unauthorized-domain") > -1) return "الدومين ده مش مضاف في Firebase (مشكلة إعداد).";
+    if (c.indexOf("operation-not-allowed") > -1) return "طريقة الدخول دي مش مفعّلة في Firebase (مشكلة إعداد).";
+    return (e && e.message) ? e.message : "حصلت مشكلة، جرب تاني.";
+  }
+  function storeNameTaken(name, exceptId) {
+    var all = DB.stores();
+    for (var id in all) if (id !== exceptId && all[id].name.trim() === name.trim()) return true;
+    return false;
+  }
+  function userTaken(name, exceptId) {
+    var all = DB.stores();
+    for (var id in all) if (id !== exceptId && (all[id].username || "").toLowerCase() === name.toLowerCase()) return true;
+    return false;
+  }
+  function goDash() { location.href = "dashboard.html"; }
+  function showPending(s) {
+    $("signupCard").style.display = "none"; $("loginCard").style.display = "none";
+    $("completeCard").style.display = "none"; $("pendingCard").style.display = "block";
+    $("pendingName").textContent = s.name;
+    $("pendingCode").textContent = "كود المحل: " + s.id;
+  }
+
+  function afterLogin(user) {
+    var s = DB.store(user.uid);
+    if (!s) { $("completeCard").style.display = "block"; $("signupCard").style.display = "none"; $("loginCard").style.display = "none"; return; }
+    if (s.status === "approved") goDash(); else showPending(s);
+  }
+
+  function createStore(user, name, username) {
+    var s = {
+      id: user.uid,
+      name: name.trim(),
+      username: username.trim(),
+      email: user.email || "",
+      provider: (user.providerData[0] || {}).providerId || "password",
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      commission_percent: (A.CFG.commission_percent || 5)
+    };
+    DB.saveStore(s);
+    showPending(s);
+  }
+
+  A.loadFirebase(function (ready) {
+    if (!ready) { err("تعذر تحميل خدمة الحسابات. اتأكد من النت وجرب تاني."); return; }
+    auth = A.auth();
+    auth.onAuthStateChanged(function (u) { if (u) afterLogin(u); });
+
+    $("signupForm").addEventListener("submit", function (ev) {
+      ev.preventDefault(); clearMsg();
+      var name = $("sname").value.trim(), user = $("suser").value.trim(),
+          em = $("semail").value.trim(), pw = $("spass").value;
+      if (name.length < 2) return err("اكتب اسم المحل.");
+      if (storeNameTaken(name)) return err("فيه محل مسجل بنفس الاسم. لو ده محلك، كلّمنا.");
+      if (!/^[A-Za-z0-9._-]{3,}$/.test(user)) return err("اسم المستخدم: حروف إنجليزي أو أرقام، ٣ حروف على الأقل.");
+      if (userTaken(user)) return err("اسم المستخدم محجوز، جرّب غيره.");
+      if (pw.length < 6) return err("كلمة السر ٦ حروف على الأقل.");
+      $("signupBtn").disabled = true;
+      auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
+        createStore(cred.user, name, user);
+      }).catch(function (e) { err(friendly(e)); }).then(function () { $("signupBtn").disabled = false; });
+    });
+
+    function googleFlow() {
+      clearMsg();
+      var p = new firebase.auth.GoogleAuthProvider();
+      p.setCustomParameters({ prompt: "select_account", hl: "ar" });
+      auth.signInWithPopup(p).then(function (cred) {
+        var s = DB.store(cred.user.uid);
+        if (!s) { $("signupCard").style.display = "none"; $("loginCard").style.display = "none"; $("completeCard").style.display = "block"; }
+      }).catch(function (e) { err(friendly(e)); });
+    }
+    $("googleBtn").addEventListener("click", googleFlow);
+    $("googleBtn2").addEventListener("click", googleFlow);
+
+    $("completeForm").addEventListener("submit", function (ev) {
+      ev.preventDefault(); clearMsg();
+      var name = $("cname").value.trim(), user = $("cuser").value.trim();
+      if (storeNameTaken(name)) return err("فيه محل مسجل بنفس الاسم.");
+      if (userTaken(user)) return err("اسم المستخدم محجوز، جرّب غيره.");
+      createStore(auth.currentUser, name, user);
+    });
+
+    $("loginForm").addEventListener("submit", function (ev) {
+      ev.preventDefault(); clearMsg();
+      $("loginBtn").disabled = true;
+      auth.signInWithEmailAndPassword($("lemail").value.trim(), $("lpass").value)
+        .catch(function (e) { err(friendly(e)); })
+        .then(function () { $("loginBtn").disabled = false; });
+    });
+
+    $("forgot").addEventListener("click", function (ev) {
+      ev.preventDefault(); clearMsg();
+      var em = $("lemail").value.trim();
+      if (!em) return err("اكتب الإيميل الأول فوق، وبعدها اضغط «نسيت كلمة السر».");
+      auth.sendPasswordResetEmail(em, { url: location.origin + location.pathname })
+        .then(function () { ok("بعتنالك لينك تغيير كلمة السر على " + em); })
+        .catch(function (e) { err(friendly(e)); });
+    });
+
+    $("logoutBtn").addEventListener("click", function () { auth.signOut().then(function () { location.reload(); }); });
+    $("toLogin").addEventListener("click", function (e) { e.preventDefault(); $("signupCard").style.display = "none"; $("loginCard").style.display = "block"; clearMsg(); });
+    $("toSignup").addEventListener("click", function (e) { e.preventDefault(); $("loginCard").style.display = "none"; $("signupCard").style.display = "block"; clearMsg(); });
+  });
+})();
+</script>
+</body>
+</html>

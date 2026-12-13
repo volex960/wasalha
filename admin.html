@@ -24,6 +24,29 @@
 </style>
 </head>
 <body>
+<div id="adminGate" style="position:fixed;inset:0;background:#FAF6EE;z-index:200;display:grid;place-items:center;padding:20px">
+  <div style="max-width:360px;width:100%;background:#fff;border:1px solid #EFE6D8;border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 40px -30px rgba(0,0,0,.4)">
+    <div style="font-size:34px;margin-bottom:8px">🔒</div>
+    <h2 style="font-size:18px;margin:0 0 6px">لوحة الإدارة</h2>
+    <p style="color:#7A7167;font-size:13px;margin:0 0 14px">اكتب كود الأدمن عشان تدخل</p>
+    <input id="adminCode" type="password" placeholder="كود الأدمن" style="width:100%;padding:13px 14px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;text-align:center;margin-bottom:10px">
+    <div id="gateMsg" style="display:none;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:12px;padding:9px;font-size:13px;margin-bottom:10px">مش مسموح</div>
+    <button id="gateBtn" style="width:100%;padding:13px;border:0;border-radius:13px;background:#C2410C;color:#fff;font:700 15px/1 inherit;cursor:pointer">دخول</button>
+  </div>
+</div>
+<script>
+(function(){
+  var gate=document.getElementById('adminGate');
+  if(sessionStorage.getItem('wasalha_admin')==='1'){gate.style.display='none';return;}
+  document.getElementById('gateBtn').addEventListener('click',function(){
+    var code=(window.WASALHA_CONFIG&&window.WASALHA_CONFIG.admin&&window.WASALHA_CONFIG.admin.code)||'';
+    var v=document.getElementById('adminCode').value;
+    if(v && v===code){sessionStorage.setItem('wasalha_admin','1');gate.style.display='none';}
+    else{document.getElementById('gateMsg').style.display='block';}
+  });
+})();
+</script>
+
 <div class="adm">
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
     <div class="logo"><span class="logo__mark" aria-hidden="true"><img src="assets/brand/app-icon-96.png" alt=""></span>

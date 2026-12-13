@@ -93,6 +93,47 @@
   }
 
   /* ---------- views ---------- */
+
+  /* ---------- تواريخ عربية مختصرة ---------- */
+  var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function arDate(iso) {
+    var d = new Date((iso || '') + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    return d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  /* المحلات كلها انضمت للكتالوج في نفس اليوم — التاريخ ده هو تاريخ الانضمام الفعلي */
+  var ADDED = '2026-12-13';
+
+  /* ---------- بانرات الإعلانات (بتتبدل لوحدها) ---------- */
+  function initAds() {
+    var track = document.getElementById('adTrack');
+    if (!track) return;
+    if (window.__adTimer) { clearInterval(window.__adTimer); window.__adTimer = null; }
+    var dots = document.querySelectorAll('[data-dot]');
+    var n = track.children.length;
+    if (n < 2) return;
+    var i = 0;
+    function show(k) {
+      i = (k + n) % n;
+      track.style.transform = 'translateX(' + (-i * 100) + '%)';
+      Array.prototype.forEach.call(dots, function (d, j) { d.classList.toggle('on', j === i); });
+    }
+    Array.prototype.forEach.call(dots, function (d, j) {
+      d.addEventListener('click', function () { show(j); restart(); });
+    });
+    function restart() { clearInterval(window.__adTimer); window.__adTimer = setInterval(function () { show(i + 1); }, 5200); }
+    var vp = document.getElementById('adVp');
+    if (vp) {
+      var sx = 0;
+      vp.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      vp.addEventListener('touchend', function (e) {
+        var dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : sx) - sx;
+        if (Math.abs(dx) > 40) { show(i + (dx > 0 ? 1 : -1)); restart(); }
+      }, { passive: true });
+    }
+    restart();
+  }
+
   function viewHome() {
     var q = searchQuery.trim();
     var list = STORES.filter(function (s) {
@@ -107,38 +148,62 @@
         '<span>' + c.emoji + '</span>' + c.name + '</button>';
     }).join('');
 
+    var B = window.WASALHA_BANNERS || [];
+    var slides = B.map(function (b, i) {
+      return '<a class="ad" href="#/s/' + b.store + '" aria-label="إعلان ' + esc(b.title) + '">' +
+        (b.photo ? '<img src="' + esc(b.photo) + '" alt="' + esc(b.title) + '"' + (i ? ' loading="lazy"' : '') + '>' : '') +
+        '<span class="ad__sh"></span><span class="ad__tag">إعلان</span>' +
+        '<span class="ad__body"><span class="ad__name">' + esc(b.title) + '</span>' +
+        '<span class="ad__sub">' + esc(b.sub) + '</span>' +
+        '<span class="ad__off">' + esc(b.offer) + '</span></span></a>';
+    }).join('');
+    var dots = B.map(function (b, i) { return '<i data-dot="' + i + '"' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('');
+
+    var newest = STORES.slice(0, 14);
+    var tickItems = newest.map(function (s) {
+      return '<a href="#/s/' + s.id + '">انضم جديد: ' + catName(s.cat) + ' ' + esc(s.name) + ' <b>' + arDate(ADDED) + '</b></a>';
+    }).join('');
+
     var cards = list.map(function (s) {
+      var op = isOpen(s);
       return '<a class="store" href="#/s/' + s.id + '">' +
-        '<div class="tile tile--' + s.tint + '">' + s.emoji + '</div>' +
+        '<div class="store__ph">' +
+          (s.photo ? '<img src="' + esc(s.photo) + '" alt="' + esc(s.name) + '" loading="lazy">' : '<span>' + s.emoji + '</span>') +
+          (s.rating ? '<span class="store__rate">★ ' + s.rating + '</span>' : '') +
+          '<span class="store__open' + (op ? '' : ' off') + '">' + (op ? 'مفتوح' : 'مقفول') + '</span>' +
+        '</div>' +
         '<div class="store__body">' +
           '<div class="store__name">' + esc(s.name) + '</div>' +
-          '<div class="store__meta">' + catName(s.cat) + ' ' + stars(s) + statusPill(s) +
-            (s.menu ? '' : '<span class="pill pill--menu">المنيو بيتحدث</span>') +
-          '</div>' +
+          '<div class="store__meta">' + catName(s.cat) +
+            ((s.menu && s.menu.length) ? '' : '<span class="pill--menu">المنيو بيتحدث</span>') + '</div>' +
           '<div class="store__addr">' + esc(s.address) + '</div>' +
-        '</div>' +
-        '<div class="store__go">‹</div>' +
-      '</a>';
+          '<div class="store__foot"><span class="store__fee">توصيل ' + money(deliveryFee(s)) + '</span>' +
+            '<span class="store__go">شوف المحل ‹</span></div>' +
+        '</div></a>';
     }).join('');
 
     app.innerHTML =
       '<section class="hero">' +
         '<span class="hero__eyebrow">⚡ توصيل داخل كفر الزيات</span>' +
-        '<h1>اطلب من محلات كفر الزيات<br>ووصلك وصلها</h1>' +
-        '<p>مطاعم، كافيهات، صيدليات وسوبر ماركت — والدفع كاش عند الاستلام.</p>' +
+        '<h1>اطلب من محلات كفر الزيات<br><b>ووصلك وصلها</b></h1>' +
+        '<p>مطاعم، كافيهات، صيدليات وأسواق — الدفع كاش عند الاستلام، وسعر المشوار ظاهر قبل ما تطلب.</p>' +
         '<div class="search">' +
           '<svg class="search__ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
-          '<input id="q" type="search" inputmode="search" placeholder="دوّر على محل أو أكلة" value="' + esc(q) + '" aria-label="بحث">' +
+          '<input id="q" type="search" inputmode="search" placeholder="دوّر على محل أو أكلة أو قسم" value="' + esc(q) + '" aria-label="بحث">' +
         '</div>' +
       '</section>' +
-      '<div class="chips">' + chips + '</div>' +
-      '<div class="sec-head"><h2>' + (q ? 'نتايج البحث' : 'المحلات') + '</h2><small>' + list.length + ' محل</small></div>' +
-      (list.length ? '<div class="list">' + cards + '</div>'
+      (B.length ? '<section class="ads"><div class="ads__head"><h2>عروض ومحلات مميزة</h2><div class="ads__dots">' + dots + '</div></div>' +
+        '<div class="ads__vp" id="adVp"><div class="ads__track" id="adTrack">' + slides + '</div></div></section>' : '') +
+      '<section class="tick"><div class="tick__box"><span class="tick__lbl">🆕 كل جديد</span>' +
+        '<div class="tick__vp"><div class="tick__row">' + tickItems + tickItems + '</div></div></div></section>' +
+      '<div class="cats">' + chips + '</div>' +
+      '<div class="wrap"><div class="sec-head"><h2>' + (q ? 'نتايج البحث' : (activeCat === 'all' ? 'المحلات' : catName(activeCat))) + '</h2><small>' + list.length + ' محل</small></div>' +
+      (list.length ? '<div class="grid">' + cards + '</div>'
         : '<div class="empty"><div class="empty__ic">🔎</div><h2>مفيش نتايج</h2><p>جرّب اسم تاني أو اختار قسم مختلف.</p></div>') +
-      footer();
+      '</div>' + footer();
 
     var input = $('#q');
-    input.addEventListener('input', function () {
+    if (input) input.addEventListener('input', function () {
       searchQuery = input.value;
       var pos = input.selectionStart;
       render();
@@ -147,6 +212,7 @@
     Array.prototype.forEach.call(app.querySelectorAll('[data-cat]'), function (b) {
       b.addEventListener('click', function () { activeCat = b.getAttribute('data-cat'); render(); });
     });
+    initAds();
   }
 
   function viewStore(s) {
@@ -307,9 +373,18 @@
       var btn0 = $('#send'); if (btn0) { btn0.disabled = true; btn0.textContent = 'بنتأكد من حسابك...'; }
       window.WASALHA.loadFirebase(function (ok) {
         var a = ok && window.WASALHA.auth();
-        if (!a || !a.currentUser) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
-        window.__custUser = a.currentUser;
-        submitOrder();
+        if (!a) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
+        // currentUser بيترجع null لحد ما Firebase يرجّع الجلسة المحفوظة، فنسنّى الحالة
+        var done = false;
+        var unsub = a.onAuthStateChanged(function (u) {
+          if (done) return;
+          done = true;
+          if (typeof unsub === 'function') { try { unsub(); } catch (e) {} }
+          if (!u) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
+          window.__custUser = u;
+          var b = $('#send'); if (b) { b.disabled = false; b.textContent = 'إتمام الطلب'; }
+          submitOrder();
+        });
       });
       return;
     }
@@ -506,9 +581,20 @@
   }
 
   function footer() {
-    return appBlock() + '<div class="foot"><b>وصلها</b> — طلبات كفر الزيات. الدفع كاش عند الاستلام، وسعر المشوار ظاهر في السلة والفاتورة.<br>' +
-      'الأسعار والأرقام من بيانات المحلات المعلنة، وتتأكد مع المحل قبل التحضير.<br>' +
-      '<a class="linkish" href="#/join">سجّل محلك</a> · <a class="linkish" href="#/orders">طلباتي</a></div>';
+    return appBlock() +
+      '<div class="foot2"><div class="foot2__in">' +
+        '<div><div class="foot2__brand"><img src="assets/brand/bike.png" alt=""><b>وصلها</b></div>' +
+          '<p>توصيل طلبات كفر الزيات: مطاعم، كافيهات، صيدليات وأسواق. الدفع كاش عند الاستلام، وسعر المشوار ظاهر في السلة والفاتورة.</p>' +
+          '<p style="margin-top:8px">الأسعار والأرقام من بيانات المحلات المعلنة، وتتأكد مع المحل قبل التحضير.</p></div>' +
+        '<div><h3>أقسام</h3>' +
+          '<a href="#/c/restaurants">المطاعم</a><a href="#/c/cafes">الكافيهات</a>' +
+          '<a href="#/c/pharmacies">الصيدليات</a><a href="#/c/markets">الأسواق</a>' +
+          '<a href="#/c/retail">المحلات</a></div>' +
+        '<div><h3>وصلها</h3>' +
+          '<a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a>' +
+          '<a href="pricing.html">قائمة الأسعار</a><a href="account.html">حسابي</a>' +
+          '<a href="merchant.html">سجّل محلك</a></div>' +
+      '</div><div class="foot2__bar">© وصلها — طلبات كفر الزيات · الدفع كاش عند الاستلام</div></div>';
   }
 
   function renderCartBar() {
@@ -531,6 +617,9 @@
     if (h.indexOf('#/s/') === 0) {
       var s = store(h.slice(4));
       if (s) viewStore(s); else { app.innerHTML = '<div class="empty"><h2>المحل مش موجود</h2><p><a class="linkish" href="#/">رجوع</a></p></div>'; }
+    } else if (h.indexOf('#/c/') === 0) {
+      activeCat = h.slice(4) || 'all';
+      viewHome();
     } else if (h === '#/cart') viewCart();
     else if ((m = h.match(/^#\/done\/(.+)$/))) viewDone(m[1]);
     else if (h === '#/orders') viewOrders();

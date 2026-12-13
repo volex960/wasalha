@@ -271,10 +271,48 @@
       b.addEventListener('click', function () { setQty(b.getAttribute('data-qty'), +b.getAttribute('data-d')); });
     });
     $('#send').addEventListener('click', submitOrder);
+    prefillCustomer();
+  }
+
+  // تعبئة بيانات العميل المحفوظة عشان الطلب الجاي يبقى بضغطة
+  function prefillCustomer() {
+    if (!window.WASALHA || !window.WASALHA.auth) return;
+    window.WASALHA.loadFirebase(function (ok) {
+      var a = ok && window.WASALHA.auth();
+      if (!a) return;
+      a.onAuthStateChanged(function (u) {
+        if (!u) return;
+        window.__custUser = u;
+        var db = window.firebase.firestore();
+        db.collection('wasalha').doc('users').collection('list').doc(u.uid).get().then(function (d) {
+          if (!d.exists) return;
+          var p = d.data();
+          var n = document.getElementById('f-name'), ph = document.getElementById('f-phone'), ad = document.getElementById('f-addr');
+          if (n && !n.value && p.name) n.value = p.name;
+          if (ph && !ph.value && p.phone) ph.value = p.phone;
+          if (ad && !ad.value && p.addresses && p.addresses.length) {
+            var def = p.addresses.filter(function (x) { return x.default; })[0] || p.addresses[0];
+            if (def) ad.value = def.text;
+          }
+        }).catch(function () {});
+      });
+    });
   }
 
   function fieldBad(id, bad) { $(id).parentNode.classList.toggle('is-bad', bad); return !bad; }
   function submitOrder() {
+    // مفيش طلب من غير حساب
+    if (!window.__custUser) {
+      if (!window.WASALHA) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
+      var btn0 = $('#send'); if (btn0) { btn0.disabled = true; btn0.textContent = 'بنتأكد من حسابك...'; }
+      window.WASALHA.loadFirebase(function (ok) {
+        var a = ok && window.WASALHA.auth();
+        if (!a || !a.currentUser) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
+        window.__custUser = a.currentUser;
+        submitOrder();
+      });
+      return;
+    }
     var name = $('#f-name').value.trim();
     var phone = $('#f-phone').value.trim().replace(/\s|-/g, '');
     var addr = $('#f-addr').value.trim();
@@ -304,6 +342,7 @@
     });
     var order = {
       id: no, no: no, storeId: s.id, shopId: s.id, storeName: s.name,
+      customerUid: (window.__custUser && window.__custUser.uid) || '',
       items: items, subtotal: cartTotal(), delivery: fee, total: cartTotal() + fee,
       customer: { name: name, phone: phone, address: addr, notes: notes },
       status: 'new', createdAt: new Date().toISOString(),

@@ -73,3 +73,4 @@ table.tbl2 tr:last-child td{border-bottom:0}
 .tb__logo>span{min-width:0;overflow:hidden}
 .tb__name,.tb__sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dash,.adm{overflow-x:hidden}
+html,body{max-width:100%;overflow-x:hidden}

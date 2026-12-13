@@ -39,7 +39,11 @@ const CATEGORIES = [
   { id: 'cafes', name: 'كافيهات', emoji: '☕' },
   { id: 'pharmacies', name: 'صيدليات', emoji: '💊' },
   { id: 'markets', name: 'سوبر ماركت', emoji: '🛒' },
-  { id: 'poultry', name: 'دواجن', emoji: '🐔' }
+  { id: 'poultry', name: 'دواجن', emoji: '🐔' },
+  { id: 'butcher', name: 'جزارة', emoji: '🥩' },
+  { id: 'sweets', name: 'حلويات', emoji: '🍰' },
+  { id: 'produce', name: 'خضار وفاكهة', emoji: '🥬' },
+  { id: 'retail', name: 'محلات تجزئة', emoji: '🛍️' }
 ];
 
 /* المحلات بتيجي من assets/catalog.js — عدّل هناك ومش هنا */

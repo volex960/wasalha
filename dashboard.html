@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصلها — لوحة المحل</title>
+<link rel="icon" href="assets/brand/app-icon-96.png">
+<link rel="stylesheet" href="assets/style.css?v=7">
+<style>
+  body{background:#FAF6EE}
+  .dash{max-width:900px;margin:0 auto;padding:14px 14px 90px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #EFE6D8;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+  .bar h1{font-size:17px;margin:0}
+  .bar small{color:#7A7167;font-size:12px}
+  .pill{background:#FFF3E6;color:#C2410C;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;overflow:auto}
+  .tab{flex:0 0 auto;border:1px solid #E4D9C8;background:#fff;border-radius:12px;padding:9px 14px;font:700 13px/1 inherit;color:#4A4238;cursor:pointer}
+  .tab.on{background:#C2410C;border-color:#C2410C;color:#fff}
+  .card{background:#fff;border:1px solid #EFE6D8;border-radius:16px;padding:14px;margin-bottom:12px}
+  .order{border:1px solid #EFE6D8;border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+  .order.new{border-color:#FF6E01;box-shadow:0 0 0 3px #FFE7D2}
+  .order__head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .order__id{font-weight:800;font-size:14px}
+  .st{font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 9px;color:#fff}
+  .items{font-size:13px;color:#4A4238;line-height:1.7}
+  .total{font-weight:800;font-size:15px;margin-top:8px}
+  .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .acts button{border:1px solid #E4D9C8;background:#fff;border-radius:10px;padding:8px 11px;font:700 12.5px/1 inherit;cursor:pointer}
+  .acts button.primary{background:#C2410C;border-color:#C2410C;color:#fff}
+  .muted{color:#8A8074;font-size:12.5px}
+  .inv{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  .inv th,.inv td{border-bottom:1px dashed #E7DCCB;padding:7px 4px;text-align:right}
+  .inv th{color:#7A7167;font-weight:700;font-size:12px}
+  .sum{display:flex;gap:10px;flex-wrap:wrap}
+  .kpi{flex:1 1 130px;background:#FFF9F2;border:1px solid #F3E3CF;border-radius:14px;padding:12px}
+  .kpi b{display:block;font-size:19px;color:#C2410C}
+  .kpi span{font-size:12px;color:#7A7167}
+  .row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #F3ECE1}
+  .row:last-child{border-bottom:0}
+  .row .nm{flex:1;font-size:13.5px}
+  .row input[type=number]{width:66px;padding:7px;border:1px solid #E4D9C8;border-radius:9px;font:inherit;text-align:center}
+  .sw{display:inline-flex;border-radius:999px;overflow:hidden;border:1px solid #E4D9C8}
+  .sw button{border:0;background:#fff;padding:6px 9px;font:700 11.5px/1 inherit;cursor:pointer;color:#7A7167}
+  .sw button.on{background:#15803D;color:#fff}
+  .sw button.on.off{background:#B91C1C}
+  .bell{position:fixed;inset-inline:12px;bottom:14px;background:#C2410C;color:#fff;border-radius:14px;padding:13px 16px;font:700 14px/1.3 inherit;box-shadow:0 16px 30px -14px rgba(194,65,12,.8);display:none;cursor:pointer;z-index:50}
+  #toast{position:fixed;top:12px;inset-inline:12px;background:#15803D;color:#fff;padding:11px 14px;border-radius:12px;font:700 13px/1.3 inherit;display:none;z-index:60;text-align:center}
+  @media print{.bar,.tabs,.acts,.bell,#toast,.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="dash">
+  <div class="bar">
+    <div>
+      <h1 id="storeName">لوحة المحل</h1>
+      <small id="storeMeta">…</small>
+    </div>
+    <span class="pill" id="newCount">0 طلب جديد</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="orders">الطلبات</button>
+    <button class="tab" data-tab="stock">المخزون</button>
+    <button class="tab" data-tab="money">الحساب والعمولة</button>
+  </div>
+
+  <section id="tab-orders"></section>
+  <section id="tab-stock" style="display:none"></section>
+  <section id="tab-money" style="display:none"></section>
+</div>
+<div class="bell" id="bell">🔔 فيه طلب جديد — اضغط تشوفه</div>
+
+<script src="assets/config.js?v=2"></script>
+<script src="assets/catalog.js?v=1"></script>
+<script src="assets/store-lib.js?v=1"></script>
+<script>
+(function () {
+  var A = window.WASALHA, DB = A.DB, CFG = A.CFG, ST = A.STATUS;
+  var $ = function (s) { return document.querySelector(s); };
+  var storeId = null, store = null, audioCtx = null;
+
+  function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(function () { t.style.display = "none"; }, 2200); }
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+      o.start(); o.stop(audioCtx.currentTime + 0.52);
+    } catch (e) {}
+  }
+  function invoiceHTML(o) {
+    var rows = o.items.map(function (it) {
+      return "<tr><td>" + it.name + "</td><td>" + it.qty + "</td><td>" + A.money(it.price) + "</td><td>" + A.money(it.price * it.qty) + "</td></tr>";
+    }).join("");
+    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start">' +
+      '<div><div style="font-weight:800;font-size:16px">فاتورة ' + o.id + '</div>' +
+      '<div class="muted">' + (store ? store.name : "") + " · " + new Date(o.createdAt).toLocaleString("ar-EG") + '</div></div>' +
+      '<div style="text-align:left"><div class="muted">العميل</div><div style="font-weight:700">' + (o.customer.name || "") + '</div>' +
+      '<div class="muted">' + (o.customer.phone || "") + '</div></div></div>' +
+      '<table class="inv"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div style="margin-top:10px;font-size:13.5px"><div style="display:flex;justify-content:space-between"><span>الأصناف</span><b>' + A.money(o.subtotal) + '</b></div>' +
+      '<div style="display:flex;justify-content:space-between"><span>التوصيل</span><b>' + A.money(o.delivery) + '</b></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:17px;margin-top:6px"><span>الإجمالي</span><b>' + A.money(o.total) + '</b></div></div>' +
+      '<div class="acts noprint"><button onclick="window.print()">طباعة / PDF</button></div></div>';
+  }
+
+  function renderOrders() {
+    var orders = DB.ordersOf(storeId);
+    var wrap = document.getElementById("tab-orders");
+    var fresh = orders.filter(function (o) { return o.status === "new"; }).length;
+    document.getElementById("newCount").textContent = fresh + " طلب جديد";
+    document.getElementById("bell").style.display = fresh ? "block" : "none";
+    if (!orders.length) { wrap.innerHTML = '<div class="card muted">مفيش طلبات لسه. أول ما يجيلك طلب هيظهر هنا بصوت وتنبيه.</div>'; return; }
+    wrap.innerHTML = orders.map(function (o) {
+      var s = ST[o.status] || ST.new;
+      var items = o.items.map(function (it) { return it.qty + "× " + it.name; }).join(" · ");
+      var next = { new: "preparing", preparing: "onway", onway: "delivered" }[o.status];
+      var btn = next ? '<button class="primary" data-id="' + o.id + '" data-to="' + next + '">' + ST[next].t + '</button>' : '';
+      return '<div class="order ' + (o.status === "new" ? "new" : "") + '">' +
+        '<div class="order__head"><span class="order__id">' + o.id + '</span><span class="st" style="background:' + s.c + '">' + s.t + '</span></div>' +
+        '<div class="items">' + items + '</div>' +
+        '<div class="muted" style="margin-top:6px">' + (o.customer.name || "") + " · " + (o.customer.phone || "") + " · " + (o.customer.address || "") + '</div>' +
+        '<div class="total">الإجمالي ' + A.money(o.total) + ' <span class="muted">(توصيل ' + A.money(o.delivery) + ')</span></div>' +
+        '<div class="acts">' + btn +
+        '<button data-inv="' + o.id + '">الفاتورة</button>' +
+        (o.status !== "delivered" && o.status !== "canceled" ? '<button data-id="' + o.id + '" data-to="canceled">إلغاء</button>' : '') +
+        '</div></div>';
+    }).join("");
+    wrap.querySelectorAll("[data-to]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        DB.setOrderStatus(b.getAttribute("data-id"), b.getAttribute("data-to"));
+        if (b.getAttribute("data-to") === "delivered") toast("الطلب اتسلّم ✅");
+        renderOrders();
+      });
+    });
+    wrap.querySelectorAll("[data-inv]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var o = orders.filter(function (x) { return x.id === b.getAttribute("data-inv"); })[0];
+        var m = document.getElementById("invModal");
+        if (!m) { m = document.createElement("div"); m.id = "invModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);overflow:auto;padding:16px;z-index:80"; document.body.appendChild(m); }
+        m.innerHTML = '<div style="max-width:520px;margin:20px auto">' + invoiceHTML(o) + '<button class="btn-main" style="background:#fff;color:#3B3630;border:1px solid #E4D9C8" onclick="this.closest(\'#invModal\').style.display=\'none\'">إغلاق</button></div>';
+        m.style.display = "block";
+      });
+    });
+  }
+
+  function catalogStore() {
+    var all = window.WASALHA_STORES || [];
+    for (var i = 0; i < all.length; i++) if (all[i].id === storeId) return all[i];
+    return null;
+  }
+
+  function renderStock() {
+    var cat = catalogStore(), st = DB.stockOf(storeId);
+    var wrap = document.getElementById("tab-stock");
+    if (!cat || !cat.menu.length) {
+      wrap.innerHTML = '<div class="card"><b>مفيش أصناف مسجلة للمحل ده لسه.</b><p class="muted">لما نضيف منيو محلك، هتقدر تحدّد الكمية والمتاح لكل صنف من هنا.</p></div>';
+      return;
+    }
+    var html = '<div class="card"><div class="muted" style="margin-bottom:6px">عدّل الكمية وخلي الصنف متاح أو خلص — العميل بيشوف المتاح بس.</div>';
+    cat.menu.forEach(function (sec) {
+      html += '<div style="margin:12px 0 4px;font-weight:800;font-size:13.5px;color:#C2410C">' + sec.s + '</div>';
+      sec.items.forEach(function (it, i) {
+        var id = sec.s + "|" + i;
+        var cur = st[id] || {};
+        var qty = typeof cur.qty === "number" ? cur.qty : 20;
+        var avail = cur.available !== false;
+        html += '<div class="row"><span class="nm">' + it.n + ' <span class="muted">' + A.money(it.p) + '</span></span>' +
+          '<input type="number" min="0" value="' + qty + '" data-item="' + id + '">' +
+          '<span class="sw"><button class="' + (avail ? "on" : "on off") + '" data-av="' + id + '" data-v="' + (avail ? "0" : "1") + '">' + (avail ? "متوفر" : "خلص") + '</button></span></div>';
+      });
+    });
+    html += "</div>";
+    wrap.innerHTML = html;
+    wrap.querySelectorAll("input[data-item]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        DB.setStock(storeId, inp.getAttribute("data-item"), { qty: Math.max(0, +inp.value || 0) });
+        toast("اتحفظ المخزون");
+      });
+    });
+    wrap.querySelectorAll("[data-av]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var to = b.getAttribute("data-v") === "1";
+        DB.setStock(storeId, b.getAttribute("data-av"), { available: to });
+        renderStock();
+      });
+    });
+  }
+
+  function renderMoney() {
+    var orders = DB.ordersOf(storeId);
+    var s = A.periodSummary(orders, 30);
+    var pct = CFG.commission_percent || 5;
+    var key = storeId + "|" + new Date().toISOString().slice(0, 7);
+    var stm = DB.statements()[key] || {};
+    var wrap = document.getElementById("tab-money");
+    wrap.innerHTML = '<div class="card"><b>آخر ٣٠ يوم</b>' +
+      '<div class="sum" style="margin-top:10px">' +
+      '<div class="kpi"><b>' + s.count + '</b><span>طلب</span></div>' +
+      '<div class="kpi"><b>' + A.money(s.total) + '</b><span>إجمالي المبيعات</span></div>' +
+      '<div class="kpi"><b>' + A.money(s.commission) + '</b><span>عمولة وصلها ' + pct + '%</span></div>' +
+      '</div>' +
+      '<div style="margin-top:12px" class="muted">حالة تحصيل الشهر: ' + (stm.collected ? '<b style="color:#15803D">اتحصّلت</b>' : "لسه") + '</div>' +
+      '<table class="inv"><thead><tr><th>الطلب</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
+      (s.orders.length ? s.orders.map(function (o) {
+        return "<tr><td>" + o.id + "</td><td>" + new Date(o.createdAt).toLocaleDateString("ar-EG") + "</td><td>" + A.money(o.total) + "</td><td>" + ((ST[o.status] || {}).t || "") + "</td></tr>";
+      }).join("") : '<tr><td colspan="4" class="muted">مفيش طلبات في الفترة دي</td></tr>') +
+      '</tbody></table></div>';
+  }
+
+  function renderAll() { renderOrders(); renderStock(); renderMoney(); }
+
+  /* ---------- لحظي: ntfy SSE + polling كل ١٠ ثواني ---------- */
+  var seen = {};
+  DB.ordersOf(storeId).forEach(function (o) { seen[o.id] = 1; });
+  function incoming(o) {
+    if (!o || !o.id || seen[o.id] || o.storeId !== storeId) return;
+    seen[o.id] = 1;
+    DB.addOrder(o); beep(); renderOrders(); renderMoney();
+    toast("طلب جديد " + o.id + " · " + A.money(o.total));
+  }
+  function subscribe() {
+    var ch = CFG.channels || {};
+    if (!ch.base || !ch.orders) return;
+    try {
+      var es = new EventSource(ch.base + "/" + ch.orders + "/sse");
+      es.onmessage = function (ev) {
+        try { var d = JSON.parse(ev.data); if (d.event === "message" && d.message) { incoming(JSON.parse(d.message)); } } catch (e) {}
+      };
+    } catch (e) {}
+  }
+  setInterval(function () { renderOrders(); }, 10000);
+
+  A.loadFirebase(function () {
+    var auth = A.auth();
+    auth.onAuthStateChanged(function (u) {
+      if (!u) { location.href = "merchant.html"; return; }
+      storeId = u.uid; store = DB.store(storeId);
+      if (!store) { location.href = "merchant.html"; return; }
+      document.getElementById("storeName").textContent = store.name;
+      document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;
+      renderAll(); subscribe();
+    });
+  });
+
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("on"); });
+      t.classList.add("on");
+      var k = t.getAttribute("data-tab");
+      document.getElementById("tab-orders").style.display = k === "orders" ? "block" : "none";
+      document.getElementById("tab-stock").style.display = k === "stock" ? "block" : "none";
+      document.getElementById("tab-money").style.display = k === "money" ? "block" : "none";
+    });
+  });
+  document.getElementById("bell").addEventListener("click", function () {
+    document.querySelector('.tab[data-tab="orders"]').click(); window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

@@ -84,7 +84,7 @@
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function money(n) { return A.money(n); }
-  function when(t) { try { return new Date(t).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function when(t) { var d = new Date(t); if (!t || isNaN(d.getTime())) return '—'; try { return d.toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; } }
   function toast(m) { var t = $('#toast'); t.textContent = m; t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 2200); }
   function statusOf(k) { return ST[k] || { t: k || '', c: '#8A8073' }; }
 
@@ -251,7 +251,12 @@
     }
     if (!users || !users.length) { host.innerHTML = '<div class="empty"><div class="ic">👥</div><b>مفيش عملاء مسجلين</b><span>كل عميل يعمل حساب هيظهر هنا.</span></div>'; return; }
     var rows = users.map(function (u) {
-      var count = orders.filter(function (o) { return o.customerUid === u.uid; }).length;
+      var ph = String(u.phone || '').replace(/\D/g, '');
+      var count = orders.filter(function (o) {
+        if (o.customerUid && o.customerUid === u.uid) return true;
+        var op = String(o.phone || (o.customer && o.customer.phone) || '').replace(/\D/g, '');
+        return ph && op && op === ph;
+      }).length;
       return '<tr><td><b>' + esc(u.name || '—') + '</b><div class="muted">' + esc(u.email || '') + '</div></td>' +
         '<td dir="ltr">' + esc(u.phone || '') + '</td><td>' + count + '</td><td>' + when(u.createdAt) + '</td></tr>';
     }).join('');

@@ -65,6 +65,12 @@ window.WASALHA_CONFIG = {
     stock: 'wasalha-kz-stock-4b7d92'
   },
 
+  // ---------- الإشعارات (FCM Web Push) ----------
+  push: {
+    // مفتاح الدفع (VAPID) من Firebase Console → Cloud Messaging → Web Push certificates
+    vapidKey: 'BLyXHccBrCAiPqBKoSu3i8XlfUl9JlgWqrb_DFKCgN7raT8IWqY_IGg6Fil8nx-PwBUrHJpd5Aq7U4VzqSKw7y0'
+  },
+
   // ---------- التطبيق ----------
   app: {
     version_url: 'version.json',

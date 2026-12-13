@@ -1,317 +1,306 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة وصلها — الطلبات والمحلات</title>
-<meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="assets/style.css">
-<style>
-  .adm{padding:16px;max-width:980px;margin:0 auto}
-  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 18px}
-  .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
-  .kpi b{display:block;font-size:22px;color:var(--brand)}
-  .kpi span{font-size:12.5px;color:var(--muted);font-weight:700}
-  .tabs{display:flex;gap:8px;margin-bottom:12px}
-  .ord{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-  .ord h4{margin:0 0 4px;font-size:15px}
-  .ord .meta{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
-  .ord pre{white-space:pre-wrap;font-family:inherit;font-size:12.5px;color:var(--ink-2);margin:8px 0 0;background:#FBF8F1;border-radius:10px;padding:10px}
-  .bar{height:8px;border-radius:99px;background:#EFEAE0;overflow:hidden;margin-top:6px}
-  .bar i{display:block;height:100%;background:var(--brand)}
-  .srow{display:flex;justify-content:space-between;font-size:13.5px;margin-top:10px;font-weight:700}
-  @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وصلها — لوحة الإدارة</title>
+<meta name="theme-color" content="#FF6E01">
+<link rel="icon" href="assets/brand/app-icon-96.png">
+<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/dash.css?v=1">
 </head>
 <body>
-<div id="adminGate" style="position:fixed;inset:0;background:#FAF6EE;z-index:200;display:grid;place-items:center;padding:20px">
-  <div style="max-width:360px;width:100%;background:#fff;border:1px solid #EFE6D8;border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 40px -30px rgba(0,0,0,.4)">
-    <div style="font-size:34px;margin-bottom:8px">🔒</div>
-    <h2 style="font-size:18px;margin:0 0 6px">لوحة الإدارة</h2>
-    <p style="color:#7A7167;font-size:13px;margin:0 0 14px">اكتب كود الأدمن عشان تدخل</p>
-    <input id="adminCode" type="password" placeholder="كود الأدمن" style="width:100%;padding:13px 14px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;text-align:center;margin-bottom:10px">
-    <div id="gateMsg" style="display:none;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:12px;padding:9px;font-size:13px;margin-bottom:10px">مش مسموح</div>
-    <button id="gateBtn" style="width:100%;padding:13px;border:0;border-radius:13px;background:#C2410C;color:#fff;font:700 15px/1 inherit;cursor:pointer">دخول</button>
+<div id="toast"></div>
+
+<div id="gate" class="gate">
+  <div class="gate__box">
+    <div style="font-size:32px">🔒</div>
+    <h2>لوحة الإدارة</h2>
+    <p class="muted" id="gateHint">ادخل بحساب الأدمن واكتب الكود</p>
+    <input id="admEmail" type="email" placeholder="إيميل الأدمن" autocomplete="username" dir="ltr">
+    <input id="admPass" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+    <input id="adminCode" type="password" placeholder="كود الأدمن" autocomplete="off">
+    <div id="gateMsg" class="gate__msg" hidden>مش مسموح</div>
+    <button id="gateBtn" class="gate__btn">دخول</button>
   </div>
 </div>
-<script src="assets/config.js?v=3"></script>
-<script>
-(function(){
-  var gate=document.getElementById('adminGate');
-  var msg=document.getElementById('gateMsg'), btn=document.getElementById('gateBtn'), inp=document.getElementById('adminCode');
-  var CFG=(window.WASALHA_CONFIG||{}), ADMIN_UID=(CFG.admin||{}).uid||'', CODE=(CFG.admin||{}).code||'';
-  function deny(t){ msg.textContent=t||'مش مسموح'; msg.style.display='block'; }
-  function unlock(){ gate.style.display='none'; }
-  if(sessionStorage.getItem('wasalha_admin')==='1'){ unlock(); return; }
-  // لازم يكون داخل بالحساب الصح + الكود
-  var s=document.createElement('script'); s.src='assets/store-lib.js?v=8';
-  s.onload=function(){
-    window.WASALHA.loadFirebase(function(ok){
-      if(!ok){ deny('تعذر تحميل خدمة الحسابات'); return; }
-      var a=window.WASALHA.auth();
-      a.onAuthStateChanged(function(u){
-        if(!u || u.uid!==ADMIN_UID){
-          btn.disabled=true; inp.disabled=true;
-          deny('مش مسموح — لازم تدخل بحساب الأدمن');
-        } else {
-          btn.disabled=false; inp.disabled=false;
-          msg.style.display='none';
-        }
-      });
-    });
-  };
-  document.head.appendChild(s);
-  btn.addEventListener('click',function(){
-    var a=window.WASALHA&&window.WASALHA.auth&&window.WASALHA.auth();
-    if(!a||!a.currentUser||a.currentUser.uid!==ADMIN_UID){ deny('مش مسموح — لازم تدخل بحساب الأدمن'); return; }
-    if(inp.value && inp.value===CODE){ sessionStorage.setItem('wasalha_admin','1'); unlock(); }
-    else { deny('مش مسموح'); }
-  });
-})();
-</script>
 
-<div class="adm">
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <div class="logo"><span class="logo__mark" aria-hidden="true"><img src="assets/brand/app-icon-96.png" alt=""></span>
-      <span class="logo__txt"><span class="logo__name">لوحة وصلها</span><span class="logo__sub">الطلبات والمحلات</span></span></div>
-    <span style="flex:1"></span>
-    <button class="btn btn--primary" id="refresh">تحديث</button>
+<header class="tb" id="appBar" hidden>
+  <div class="tb__in">
+    <a class="tb__logo" href="index.html">
+      <img src="assets/brand/bike.png" alt="">
+      <span><span class="tb__name">لوحة وصلها</span><span class="tb__sub" id="adminEmail">الإدارة</span></span>
+    </a>
+    <span class="tb__sp"></span>
+    <button class="tb__btn" id="refresh">تحديث</button>
+    <a class="tb__btn" href="index.html">الموقع</a>
+    <button class="tb__btn" id="logout">خروج</button>
   </div>
-  <p class="note" id="status">بيقرأ السجل...</p>
+</header>
 
+<main class="adm" id="app" hidden>
   <div class="kpis">
     <div class="kpi"><b id="k-today">0</b><span>طلبات النهاردة</span></div>
-    <div class="kpi"><b id="k-all">0</b><span>إجمالي الطلبات في السجل</span></div>
-    <div class="kpi"><b id="k-val">0</b><span>قيمة الطلبات (ج.م)</span></div>
-    <div class="kpi"><b id="k-sig">0</b><span>محلات مستنية موافقة</span></div>
+    <div class="kpi"><b id="k-open">0</b><span>طلبات مفتوحة</span></div>
+    <div class="kpi"><b id="k-sales">0</b><span>إجمالي المبيعات</span></div>
+    <div class="kpi"><b id="k-comm">0</b><span>عمولة وصلها</span></div>
   </div>
 
-  <div class="tabs">
-    <button class="chip is-on" data-tab="orders">الطلبات</button>
-    <button class="chip" data-tab="signups">تسجيل المحلات</button>
-    <button class="chip" data-tab="stats">النسب</button>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="overview">نظرة عامة</button>
+    <button class="tab" data-tab="orders">الطلبات</button>
+    <button class="tab" data-tab="stores">المحلات</button>
+    <button class="tab" data-tab="users">العملاء</button>
+    <button class="tab" data-tab="money">العمولة</button>
   </div>
 
-  <div id="tab-orders"></div>
-  <div id="tab-signups" hidden></div>
-  <div id="tab-stats" hidden></div>
+  <section id="tab-overview"></section>
+  <section id="tab-orders" hidden></section>
+  <section id="tab-stores" hidden></section>
+  <section id="tab-users" hidden></section>
+  <section id="tab-money" hidden></section>
+</main>
 
-  <div class="foot">السجل بيقرأ آخر رسايل خدمة ntfy (بتحتفظ بحوالي ١٢ ساعة) وبيجمّع القديم في المتصفح ده، فسيب اللوحة مفتوحة على جهازك لمتابعة مستمرة.<br>لما نحتاج سجل دائم ومحمي، ننقل السجل على قاعدة بيانات خاصة.</div>
-</div>
+<style>
+.gate{position:fixed;inset:0;background:#FBF7F1;z-index:200;display:grid;place-items:center;padding:20px}
+.gate__box{max-width:360px;width:100%;background:#fff;border:1px solid #EFE6D8;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 50px -34px rgba(0,0,0,.5)}
+.gate__box h2{font:800 19px/1.3 "Cairo",sans-serif;margin:8px 0 6px}
+.gate__box input{width:100%;padding:13px 14px;border:1px solid #E4D9C8;border-radius:12px;font:600 15px/1 "Cairo",sans-serif;text-align:center;margin:12px 0 10px;box-sizing:border-box}
+.gate__msg{background:#FDECEC;color:#B91C1C;border:1px solid #FECACA;border-radius:12px;padding:9px;font:700 12.5px/1.4 "Cairo",sans-serif;margin-bottom:10px}
+.gate__btn{width:100%;padding:14px;border:0;border-radius:13px;background:#C2410C;color:#fff;font:800 15px/1 "Cairo",sans-serif;cursor:pointer}
+</style>
 
-<script src="assets/data.js"></script>
+<script src="assets/config.js?v=3"></script>
+<script src="assets/store-lib.js?v=8"></script>
 <script>
 (function () {
-  'use strict';
-  var LOG = CONFIG.logs;
-  var statusEl = document.getElementById('status');
-  var known = JSON.parse(localStorage.getItem('fs_admin_seen') || '{}');
-  var decisions = JSON.parse(localStorage.getItem('fs_admin_decisions') || '{}');
+  var A = window.WASALHA, CFG = A.CFG || {}, ST = A.STATUS || {};
+  var ADMIN_UID = (CFG.admin || {}).uid || '', CODE = (CFG.admin || {}).code || '';
+  var COMM = Number(CFG.commission_percent || 0);
+  var db = null, me = null;
+  var orders = [], merchants = [], users = null, usersErr = false;
+  var statusFilter = 'all';
 
-  function saveSeen() { localStorage.setItem('fs_admin_seen', JSON.stringify(known)); }
-  function saveDecisions() { localStorage.setItem('fs_admin_decisions', JSON.stringify(decisions)); }
-  function money(n) { return Number(n || 0).toLocaleString('en-US') + ' ج.م'; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function grab(text, label) {
-    var m = text.match(new RegExp(label + '\\s*:\\s*(.+)'));
-    return m ? m[1].trim() : '';
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function money(n) { return A.money(n); }
+  function when(t) { try { return new Date(t).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 2200); }
+  function statusOf(k) { return ST[k] || { t: k || '', c: '#8A8073' }; }
+
+  /* ---------- البوابة ---------- */
+  var gate = $('#gate'), gateMsg = $('#gateMsg'), gateBtn = $('#gateBtn'), codeInp = $('#adminCode');
+  function deny(m) { gateMsg.textContent = m; gateMsg.hidden = false; }
+  function unlock() {
+    gate.style.display = 'none';
+    $('#appBar').hidden = false; $('#app').hidden = false;
+    if (me) $('#adminEmail').textContent = me.email || 'الإدارة';
+    loadAll();
   }
-
-  function fetchTopic(topic) {
-    return fetch(LOG.base + '/' + topic + '/json?poll=1&since=all')
-      .then(function (r) { return r.text(); })
-      .then(function (t) {
-        return t.split('\n').filter(Boolean).map(function (line) {
-          try { return JSON.parse(line); } catch (e) { return null; }
-        }).filter(function (m) { return m && m.message; });
-      })
-      .catch(function () { return []; });
-  }
-
-  function collect(list, kind) {
-    list.forEach(function (m) {
-      if (known[m.id]) return;
-      var t = m.message;
-      var rec = { id: m.id, kind: kind, time: m.time * 1000, text: t };
-      if (kind === 'order') {
-        rec.no = grab(t, 'رقم الطلب');
-        rec.store = grab(t, 'المحل');
-        rec.total = +(grab(t, 'الإجمالي \\(بدون التوصيل\\)').replace(/[^\d]/g, '') || 0);
-        rec.name = grab(t, 'الاسم');
-        rec.phone = grab(t, 'الموبايل');
-        rec.addr = grab(t, 'العنوان');
-      } else {
-        rec.name = grab(t, 'الاسم');
-        rec.type = grab(t, 'النوع');
-        rec.addr = grab(t, 'العنوان');
-        rec.phone = grab(t, 'التليفون');
-        rec.hours = grab(t, 'المواعيد');
+  A.loadFirebase(function (ok) {
+    if (!ok) { deny('تعذر تحميل خدمة الحسابات — اتأكد من النت'); return; }
+    db = window.firebase.firestore();
+    var auth = A.auth();
+    auth.onAuthStateChanged(function (u) {
+      if (!u || u.uid !== ADMIN_UID) {
+        gateBtn.disabled = true; codeInp.disabled = true;
+        deny('مش مسموح — لازم تدخل بحساب الأدمن');
+        return;
       }
-      known[m.id] = rec;
+      me = u; gateBtn.disabled = false; codeInp.disabled = false;
+      if (sessionStorage.getItem('wasalha_admin') === '1') unlock();
     });
-    saveSeen();
+  });
+  function signIn() {
+    var em = ($('#admEmail').value || '').trim(), pw = $('#admPass').value || '';
+    if (!em || !pw) { deny('اكتب إيميل الأدمن وكلمة السر'); return; }
+    gateBtn.disabled = true;
+    A.auth().signInWithEmailAndPassword(em, pw)
+      .then(function () { gateBtn.disabled = false; deny2('اتأكد من الكود'); })
+      .catch(function (e) { gateBtn.disabled = false; deny('مش قادر أدخل: ' + (e.code || '')); });
+  }
+  function deny2(m) { gateMsg.textContent = m; gateMsg.hidden = false; }
+  gateBtn.addEventListener('click', function () {
+    if (!me || me.uid !== ADMIN_UID) { signIn(); return; }
+    if (codeInp.value && codeInp.value === CODE) { sessionStorage.setItem('wasalha_admin', '1'); unlock(); }
+    else deny('الكود غلط');
+  });
+  $('#logout').addEventListener('click', function () {
+    sessionStorage.removeItem('wasalha_admin');
+    A.auth().signOut().then(function () { location.reload(); });
+  });
+  $('#refresh').addEventListener('click', function () { toast('بيتحدث…'); loadAll(); });
+
+  /* ---------- تحميل البيانات من Firestore ---------- */
+  function snapList(snap) { var a = []; snap.forEach(function (d) { a.push(Object.assign({ id: d.id }, d.data())); }); return a; }
+  function loadAll() {
+    db.collection('wasalha').doc('orders').collection('list').get().then(function (s) {
+      orders = snapList(s).sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+      renderAll();
+    }).catch(function (e) { toast('مش قادر أقرأ الطلبات: ' + (e.code || '')); renderAll(); });
+
+    db.collection('wasalha').doc('merchants').collection('list').get().then(function (s) {
+      merchants = snapList(s); renderAll();
+    }).catch(function () { merchants = []; renderAll(); });
+
+    db.collection('wasalha').doc('users').collection('list').get().then(function (s) {
+      users = snapList(s); usersErr = false; renderAll();
+    }).catch(function () { users = null; usersErr = true; renderAll(); });
   }
 
-  function records(kind) {
-    return Object.keys(known).map(function (k) { return known[k]; })
-      .filter(function (r) { return r.kind === kind; })
-      .sort(function (a, b) { return b.time - a.time; });
-  }
-
-  function renderOrders() {
-    var list = records('order');
+  /* ---------- KPIs ---------- */
+  function kpis() {
     var today = new Date(); today.setHours(0, 0, 0, 0);
-    document.getElementById('k-today').textContent = list.filter(function (r) { return r.time >= today.getTime(); }).length;
-    document.getElementById('k-all').textContent = list.length;
-    document.getElementById('k-val').textContent = list.reduce(function (a, r) { return a + (r.total || 0); }, 0).toLocaleString('en-US');
-    document.getElementById('tab-orders').innerHTML = list.length ? list.map(function (r) {
-      return '<div class="ord"><h4 dir="ltr">' + esc(r.no || '—') + ' · ' + money(r.total) + '</h4>' +
-        '<div class="meta"><span>' + esc(r.store || '') + '</span><span>' + new Date(r.time).toLocaleString('ar-EG') + '</span>' +
-        '<span>' + esc(r.name || '') + '</span><span dir="ltr">' + esc(r.phone || '') + '</span><span>' + esc(r.addr || '') + '</span></div>' +
-        '<pre>' + esc(r.text) + '</pre></div>';
-    }).join('') : '<p class="note">مفيش طلبات في السجل.</p>';
+    var t0 = today.getTime();
+    var todayOrders = orders.filter(function (o) { return new Date(o.createdAt || 0).getTime() >= t0; });
+    var open = orders.filter(function (o) { return ['new', 'preparing', 'onway'].indexOf(o.status) > -1; });
+    var sales = orders.filter(function (o) { return o.status !== 'canceled'; }).reduce(function (a, o) { return a + (Number(o.total) || 0); }, 0);
+    $('#k-today').textContent = todayOrders.length;
+    $('#k-open').textContent = open.length;
+    $('#k-sales').textContent = money(sales);
+    $('#k-comm').textContent = money(Math.round(sales * COMM) / 100);
   }
 
-  function snippet(r) {
-    return "  {\n    id: '" + (r.name || '').replace(/\s+/g, '-').toLowerCase() + "',\n    name: '" + (r.name || '') + "',\n    cat: 'restaurants',\n    emoji: '🍽️',\n    tint: 'b',\n    desc: '',\n    address: '" + (r.addr || '') + "',\n    phones: ['" + (r.phone || '') + "'],\n    whatsapp: '" + (r.phone || '').replace(/^0/, '20') + "',\n    hours: null,\n    hoursText: '" + (r.hours || 'اتصل للتأكد') + "',\n    rating: null,\n    ratingCount: null,\n    maps: null,\n    menuNote: null,\n    menu: null\n  }";
+  /* ---------- الطلبات ---------- */
+  function orderCard(o) {
+    var s = statusOf(o.status);
+    var items = (o.items || []).map(function (it) { return '<div>' + it.qty + ' × ' + esc(it.name) + ' <span class="muted">— ' + money((it.price || 0) * it.qty) + '</span></div>'; }).join('');
+    var next = { new: 'preparing', preparing: 'onway', onway: 'delivered' }[o.status];
+    var btn = next ? '<button class="primary" data-id="' + esc(o.id) + '" data-to="' + next + '">' + statusOf(next).t + '</button>' : '';
+    var cancel = ['new', 'preparing', 'onway'].indexOf(o.status) > -1 ? '<button data-id="' + esc(o.id) + '" data-to="canceled">إلغاء</button>' : '';
+    return '<div class="order' + (o.status === 'new' ? ' new' : '') + '">' +
+      '<div class="order__head"><span class="order__id" dir="ltr">' + esc(o.id) + '</span><span class="st" style="background:' + s.c + '">' + s.t + '</span></div>' +
+      '<div class="items">' + items + '</div>' +
+      '<div class="muted" style="margin-top:6px">' + esc(o.storeName || o.storeId || '') + ' · ' + when(o.createdAt) + '</div>' +
+      '<div class="muted">' + esc((o.customer || {}).name || o.name || '') + ' · ' + esc((o.customer || {}).phone || o.phone || '') + '</div>' +
+      '<div class="muted">' + esc((o.customer || {}).address || o.address || '') + '</div>' +
+      '<div class="total">' + money(o.total) + ' <span class="muted">(توصيل ' + money(o.delivery || 0) + ')</span></div>' +
+      '<div class="acts">' + btn + cancel + '<a class="btn" href="tel:' + esc((o.customer || {}).phone || '') + '">اتصال</a></div>' +
+      '</div>';
   }
-
-  function renderSignups() {
-    var list = records('signup');
-    var pending = list.filter(function (r) { return !decisions[r.id]; });
-    document.getElementById('k-sig').textContent = pending.length;
-    document.getElementById('tab-signups').innerHTML = list.length ? list.map(function (r) {
-      var d = decisions[r.id];
-      var btns = d ? '<div class="note">القرار: <b>' + (d === 'ok' ? 'موافقة' : 'رفض') + '</b> · الكود اتنسخ وقت الموافقة</div>'
-        : '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-          '<button class="btn btn--primary" data-ok="' + r.id + '">موافقة</button>' +
-          '<button class="btn btn--ghost" data-no="' + r.id + '">رفض</button>' +
-          '<a class="btn btn--wa" target="_blank" rel="noopener" href="https://wa.me/20' + (r.phone || '').replace(/^0/, '') + '?text=' + encodeURIComponent('السلام عليكم، معاك «وصلها» لتوصيل الطلبات في كفر الزيات. استلمنا طلب تسجيل محلكم ' + (r.name || '') + ' وهنأكد البيانات والمنيو.') + '">واتساب</a></div>';
-      return '<div class="ord"><h4>' + esc(r.name || '') + ' <span class="pill pill--menu">' + esc(r.type || '') + '</span></h4>' +
-        '<div class="meta"><span>' + new Date(r.time).toLocaleString('ar-EG') + '</span><span dir="ltr">' + esc(r.phone || '') + '</span><span>' + esc(r.addr || '') + '</span><span>' + esc(r.hours || '') + '</span></div>' + btns + '</div>';
-    }).join('') : '<p class="note">مفيش تسجيلات محلات لسه.</p>';
-
-    document.querySelectorAll('[data-ok]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var id = b.getAttribute('data-ok'); decisions[id] = 'ok'; saveDecisions();
-        var rec = known[id];
-        var code = snippet(rec);
-        if (navigator.clipboard) navigator.clipboard.writeText(code);
-        renderSignups(); renderStats();
-        alert('اتسجلت الموافقة، وكود المحل اتنسخ. الصقه في assets/data.js جوه STORES.');
-      });
-    });
-    document.querySelectorAll('[data-no]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        decisions[b.getAttribute('data-no')] = 'no'; saveDecisions(); renderSignups(); renderStats();
-      });
-    });
-  }
-
-  function renderStats() {
-    var list = records('order');
-    var by = {};
-    list.forEach(function (r) { var k = r.store || 'غير معروف'; by[k] = (by[k] || 0) + 1; });
-    var max = Math.max.apply(null, [1].concat(Object.keys(by).map(function (k) { return by[k]; })));
-    var total = list.length || 1;
-    var rows = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) {
-      var pct = Math.round(by[k] / total * 100);
-      return '<div class="srow"><span>' + esc(k) + '</span><span>' + by[k] + ' · ' + pct + '%</span></div>' +
-        '<div class="bar"><i style="width:' + (by[k] / max * 100) + '%"></i></div>';
+  function renderOrders(host) {
+    var list = statusFilter === 'all' ? orders : orders.filter(function (o) { return o.status === statusFilter; });
+    var chips = [['all', 'الكل']].concat(Object.keys(ST).map(function (k) { return [k, ST[k].t]; })).map(function (c) {
+      return '<button class="tab' + (statusFilter === c[0] ? ' on' : '') + '" data-filter="' + c[0] + '">' + c[1] + '</button>';
     }).join('');
-    document.getElementById('tab-stats').innerHTML = (rows || '<p class="note">مفيش بيانات كفاية لسه.</p>') +
-      '<p class="note">النسب محسوبة على الطلبات اللي في السجل الحالي (آخر ~١٢ ساعة + اللي اتجمع على الجهاز ده).</p>';
-  }
-
-  function refresh() {
-    statusEl.textContent = 'بيحدّث...';
-    Promise.all([fetchTopic(LOG.orders), fetchTopic(LOG.signups)]).then(function (res) {
-      collect(res[0], 'order'); collect(res[1], 'signup');
-      renderOrders(); renderSignups(); renderStats();
-      statusEl.textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG') + ' · طلبات: ' + records('order').length + ' · تسجيلات: ' + records('signup').length;
+    host.innerHTML = '<div class="tabs" style="position:static;top:auto">' + chips + '</div>' +
+      (list.length ? '<div class="grid2">' + list.map(orderCard).join('') + '</div>'
+        : '<div class="empty"><div class="ic">🧾</div><b>مفيش طلبات هنا</b><span>أول ما يجي طلب هيظهر في اللوحة لحظيًا.</span></div>');
+    Array.prototype.forEach.call(host.querySelectorAll('[data-filter]'), function (b) {
+      b.addEventListener('click', function () { statusFilter = b.getAttribute('data-filter'); renderOrders(host); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-to]'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-id'), to = b.getAttribute('data-to');
+        b.disabled = true;
+        db.collection('wasalha').doc('orders').collection('list').doc(id)
+          .update({ status: to, statusAt: new Date().toISOString() })
+          .then(function () {
+            var o = orders.filter(function (x) { return x.id === id; })[0];
+            if (o) o.status = to;
+            toast('اتحدثت الحالة'); renderAll();
+          }).catch(function (e) { b.disabled = false; toast('مش قادر: ' + (e.code || '')); });
+      });
     });
   }
 
-  document.getElementById('refresh').addEventListener('click', refresh);
-  document.querySelectorAll('[data-tab]').forEach(function (b) {
+  /* ---------- المحلات ---------- */
+  function renderStores(host) {
+    if (!merchants.length) { host.innerHTML = '<div class="empty"><div class="ic">🏪</div><b>مفيش محلات مسجلة</b><span>لما محل يسجل هيظهر هنا للموافقة.</span></div>'; return; }
+    var rows = merchants.map(function (m) {
+      var st = m.status || 'pending';
+      var cls = st === 'approved' ? 'ok' : (st === 'rejected' ? 'bad' : '');
+      var label = st === 'approved' ? 'مقبول' : (st === 'rejected' ? 'مرفوض' : 'مستني موافقة');
+      return '<tr><td><b>' + esc(m.name || m.shopName || '—') + '</b><div class="muted">' + esc(m.email || '') + '</div></td>' +
+        '<td dir="ltr">' + esc(m.phone || '') + '</td>' +
+        '<td><span class="pill ' + cls + '">' + label + '</span></td>' +
+        '<td>' + when(m.createdAt) + '</td>' +
+        '<td style="white-space:nowrap">' +
+          (st !== 'approved' ? '<button class="btn btn--primary" data-ok="' + esc(m.id) + '">موافقة</button> ' : '') +
+          (st !== 'rejected' ? '<button class="btn" data-no="' + esc(m.id) + '">رفض</button>' : '') +
+        '</td></tr>';
+    }).join('');
+    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>الموبايل</th><th>الحالة</th><th>التسجيل</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    function set(id, status) {
+      db.collection('wasalha').doc('merchants').collection('list').doc(id).set({ status: status, reviewedAt: new Date().toISOString() }, { merge: true })
+        .then(function () { var m = merchants.filter(function (x) { return x.id === id; })[0]; if (m) m.status = status; toast('اتحفظ'); renderAll(); })
+        .catch(function (e) { toast('مش قادر: ' + (e.code || '')); });
+    }
+    Array.prototype.forEach.call(host.querySelectorAll('[data-ok]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-ok'), 'approved'); }); });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-no'), 'rejected'); }); });
+  }
+
+  /* ---------- العملاء ---------- */
+  function renderUsers(host) {
+    if (usersErr) {
+      host.innerHTML = '<div class="card"><h3>محتاج صلاحية قراءة</h3><p class="muted">قراءة قائمة العملاء مرفوضة من قواعد Firestore. محتاج يتضاف للأدمن: <code dir="ltr">allow read: if request.auth.uid == \'g6SNQOYNfyg2JIsZ4LkeHkNPCGB3\'</code> على <code dir="ltr">/wasalha/users/list/{uid}</code>.</p></div>';
+      return;
+    }
+    if (!users || !users.length) { host.innerHTML = '<div class="empty"><div class="ic">👥</div><b>مفيش عملاء مسجلين</b><span>كل عميل يعمل حساب هيظهر هنا.</span></div>'; return; }
+    var rows = users.map(function (u) {
+      var count = orders.filter(function (o) { return o.customerUid === u.uid; }).length;
+      return '<tr><td><b>' + esc(u.name || '—') + '</b><div class="muted">' + esc(u.email || '') + '</div></td>' +
+        '<td dir="ltr">' + esc(u.phone || '') + '</td><td>' + count + '</td><td>' + when(u.createdAt) + '</td></tr>';
+    }).join('');
+    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>العميل</th><th>الموبايل</th><th>طلبات</th><th>التسجيل</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  /* ---------- العمولة ---------- */
+  function renderMoney(host) {
+    var by = {};
+    orders.filter(function (o) { return o.status !== 'canceled'; }).forEach(function (o) {
+      var k = o.storeName || o.storeId || '—';
+      by[k] = by[k] || { n: 0, total: 0 };
+      by[k].n++; by[k].total += Number(o.total) || 0;
+    });
+    var keys = Object.keys(by).sort(function (a, b) { return by[b].total - by[a].total; });
+    if (!keys.length) { host.innerHTML = '<div class="empty"><div class="ic">💵</div><b>مفيش مبيعات لسه</b><span>العمولة بتتحسب على الطلبات اللي مش ملغية.</span></div>'; return; }
+    var rows = keys.map(function (k) {
+      var c = Math.round(by[k].total * COMM) / 100;
+      return '<tr><td><b>' + esc(k) + '</b></td><td>' + by[k].n + '</td><td>' + money(by[k].total) + '</td><td><b>' + money(c) + '</b></td></tr>';
+    }).join('');
+    host.innerHTML = '<div class="card"><h3>عمولة وصلها ' + COMM + '%</h3>' +
+      '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>طلبات</th><th>المبيعات</th><th>العمولة</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="acts noprint"><button class="btn btn--primary" id="csv">تنزيل CSV</button></div></div>';
+    var csv = $('#csv');
+    if (csv) csv.addEventListener('click', function () {
+      var out = '\ufeffالمحل,عدد الطلبات,المبيعات,العمولة\n' + keys.map(function (k) {
+        return [k, by[k].n, by[k].total, Math.round(by[k].total * COMM) / 100].join(',');
+      }).join('\n');
+      var a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(out);
+      a.download = 'wasalha-commission.csv'; a.click();
+    });
+  }
+
+  /* ---------- نظرة عامة ---------- */
+  function renderOverview(host) {
+    var latest = orders.slice(0, 4);
+    var pending = merchants.filter(function (m) { return (m.status || 'pending') !== 'approved'; }).length;
+    host.innerHTML =
+      (pending ? '<div class="card"><h3>مستني موافقة: ' + pending + ' محل</h3><p class="muted">افتح تاب «المحلات» ووافق على التسجيلات الجديدة.</p></div>' : '') +
+      '<div class="card"><h3>آخر الطلبات</h3>' +
+        (latest.length ? latest.map(orderCard).join('') : '<div class="empty"><div class="ic">🧾</div><b>مفيش طلبات لسه</b><span>الطلبات هتظهر هنا لحظة ما تتحفظ.</span></div>') +
+      '</div>';
+  }
+
+  function renderAll() {
+    kpis();
+    renderOverview($('#tab-overview'));
+    renderOrders($('#tab-orders'));
+    renderStores($('#tab-stores'));
+    renderUsers($('#tab-users'));
+    renderMoney($('#tab-money'));
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-tab]'), function (b) {
     b.addEventListener('click', function () {
-      document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
-      ['orders', 'signups', 'stats'].forEach(function (t) {
+      Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-tab]'), function (x) { x.classList.toggle('on', x === b); });
+      ['overview', 'orders', 'stores', 'users', 'money'].forEach(function (t) {
         document.getElementById('tab-' + t).hidden = t !== b.getAttribute('data-tab');
       });
     });
   });
-  refresh();
-  setInterval(refresh, 60000);
-})();
-</script>
-
-<!-- ===== المحلات والعمولة (يقرأ من طبقة التخزين المشتركة) ===== -->
-<button id="openStores" style="position:fixed;inset-inline-end:14px;bottom:14px;z-index:70;background:#C2410C;color:#fff;border:0;border-radius:14px;padding:13px 16px;font:700 14px/1 inherit;box-shadow:0 14px 26px -12px rgba(194,65,12,.8);cursor:pointer">المحلات والعمولة</button>
-<div id="storesPanel" style="display:none;position:fixed;inset:0;background:#FAF6EE;z-index:80;overflow:auto">
-  <div style="max-width:900px;margin:0 auto;padding:14px 14px 60px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <h2 style="font-size:18px;margin:0">المحلات والعمولة</h2>
-      <button id="closeStores" style="border:1px solid #E4D9C8;background:#fff;border-radius:12px;padding:9px 13px;font:700 13px/1 inherit;cursor:pointer">إغلاق</button>
-    </div>
-    <div id="storesBody"></div>
-  </div>
-</div>
-<script src="assets/config.js?v=2"></script>
-<script src="assets/store-lib.js?v=8"></script>
-<script>
-(function(){
-  var A=window.WASALHA, DB=A.DB, CFG=A.CFG, ST=A.STATUS;
-  var panel=document.getElementById('storesPanel');
-  if(A && A.onChange) A.onChange(function(){ if(panel && panel.style.display==='block') render(); });
-  document.getElementById('openStores').addEventListener('click',function(){
-    panel.style.display='block';render();
-    if(A.loadFirebase){A.loadFirebase(function(){A.sync(function(){render();});});} else {A.sync(function(){render();});}
-  });
-  document.getElementById('closeStores').addEventListener('click',function(){panel.style.display='none';});
-  function money(n){return A.money(n);}
-  function month(){return new Date().toISOString().slice(0,7);}
-  function render(){
-    var stores=DB.stores(), orders=DB.orders(), stm=DB.statements();
-    var ids=Object.keys(stores);
-    var pend=ids.filter(function(i){return stores[i].status==='pending';});
-    var html='<div class="card" style="background:#fff;border:1px solid #EFE6D8;border-radius:16px;padding:14px;margin-bottom:12px">'+
-      '<b>مستنيين موافقة: '+pend.length+'</b>';
-    if(pend.length){
-      pend.forEach(function(i){
-        var s=stores[i];
-        html+='<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #F3ECE1;padding:10px 0">'+
-          '<div><div style="font-weight:800">'+s.name+'</div><div style="font-size:12px;color:#8A8074">'+s.email+' · @'+s.username+' · '+(s.provider||'')+'</div></div>'+
-          '<div style="display:flex;gap:6px"><button data-ok="'+i+'" style="background:#15803D;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:700 12.5px/1 inherit;cursor:pointer">اعتماد</button>'+
-          '<button data-no="'+i+'" style="background:#fff;border:1px solid #E4D9C8;border-radius:10px;padding:8px 12px;font:700 12.5px/1 inherit;cursor:pointer">رفض</button></div></div>';
-      });
-    } else html+='<div style="color:#8A8074;font-size:13px;margin-top:6px">مفيش طلبات تسجيل جديدة</div>';
-    html+='</div>';
-
-    var m=month();
-    html+='<div style="background:#fff;border:1px solid #EFE6D8;border-radius:16px;padding:14px"><b>كشف شهر '+m+'</b>'+
-      '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"><thead><tr>'+
-      '<th style="text-align:right;padding:7px 4px;color:#7A7167;font-size:12px">المحل</th>'+
-      '<th style="text-align:right;padding:7px 4px;color:#7A7167;font-size:12px">طلبات</th>'+
-      '<th style="text-align:right;padding:7px 4px;color:#7A7167;font-size:12px">مبيعات</th>'+
-      '<th style="text-align:right;padding:7px 4px;color:#7A7167;font-size:12px">عمولة '+ (CFG.commission_percent||5) +'%</th>'+
-      '<th style="text-align:right;padding:7px 4px;color:#7A7167;font-size:12px">التحصيل</th></tr></thead><tbody>';
-    if(!ids.length) html+='<tr><td colspan="5" style="color:#8A8074;padding:10px 4px">مفيش محلات مسجلة لسه</td></tr>';
-    ids.forEach(function(i){
-      var s=stores[i], okey=s.catalogId||i, list=orders.filter(function(o){return o.storeId===okey && o.status!=='canceled';});
-      var tot=list.reduce(function(a,o){return a+(+o.total||0);},0);
-      var com=Math.round(tot*(CFG.commission_percent||5))/100;
-      var key=okey+'|'+m, c=stm[key]&&stm[key].collected;
-      html+='<tr style="border-top:1px solid #F3ECE1"><td style="padding:8px 4px"><b>'+s.name+'</b><div style="font-size:11.5px;color:#8A8074">'+(s.status==='approved'?'معتمد':'مستني موافقة')+'</div></td>'+
-        '<td style="padding:8px 4px">'+list.length+'</td><td style="padding:8px 4px">'+money(tot)+'</td><td style="padding:8px 4px"><b style="color:#C2410C">'+money(com)+'</b></td>'+
-        '<td style="padding:8px 4px">'+(c?'<b style="color:#15803D">اتحصّلت</b>':'<button data-col="'+okey+'" style="border:1px solid #E4D9C8;background:#fff;border-radius:9px;padding:6px 10px;font:700 12px/1 inherit;cursor:pointer">علّم كمحصّلة</button>')+'</td></tr>';
-    });
-    html+='</tbody></table></div>';
-    document.getElementById('storesBody').innerHTML=html;
-    document.querySelectorAll('[data-ok]').forEach(function(b){b.onclick=function(){var s=DB.store(b.getAttribute('data-ok'));s.status='approved';DB.saveStore(s);render();};});
-    document.querySelectorAll('[data-no]').forEach(function(b){b.onclick=function(){var s=DB.store(b.getAttribute('data-no'));s.status='rejected';DB.saveStore(s);render();};});
-    document.querySelectorAll('[data-col]').forEach(function(b){b.onclick=function(){DB.markCollected(b.getAttribute('data-col'),month(),'admin');render();};});
-  }
 })();
 </script>
 </body>

@@ -439,7 +439,7 @@
 
 
   /* ---------- كتابة الطلب في Firestore تحت /wasalha/orders ---------- */
-  var FS = { key: 'AIzaSyDIVZ14AOaeOTT2jDZb6IVBKANl73OayPw', project: 'kzmed-directory' };
+  var FS = { key: 'AIzaSyAKYn7QyEk2L6fkuzIzVQvU_44nLwH4c6g', project: 'wasalha-app-eg' };
   function fsVal(v) {
     if (typeof v === 'number') return { doubleValue: v };
     if (typeof v === 'boolean') return { booleanValue: v };

@@ -301,7 +301,7 @@
       return { name: l.name + (l.variant ? ' (' + l.variant + ')' : ''), price: l.price || 0, qty: l.qty };
     });
     var order = {
-      id: no, storeId: s.id, storeName: s.name,
+      id: no, storeId: s.id, shopId: s.id, storeName: s.name,
       items: items, subtotal: cartTotal(), delivery: fee, total: cartTotal() + fee,
       customer: { name: name, phone: phone, address: addr, notes: notes },
       status: 'new', createdAt: new Date().toISOString(),

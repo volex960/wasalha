@@ -319,20 +319,20 @@
       '<p class="muted" style="font-size:13px;margin:0 0 10px">كل سطر: القسم | اسم الصنف | السعر. سيب السعر فاضي لو مش معروف.</p>' +
       '<textarea id="menuTxt" style="width:100%;min-height:320px;font:14px/1.7 monospace;direction:rtl;border:1px solid #E4D9C8;border-radius:10px;padding:10px"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
-      '<button class="btn btn--primary" id="saveMenu">حفظ المنيو</button>' +
-      '<button class="btn" id="backMenu">رجوع</button></div></div>';
+      '<button class="btn btn--primary" id="saveMenu" onclick="window.__saveMenu(\'' + esc(storeId) + '\')">حفظ المنيو</button>' +
+      '<button class="btn" id="backMenu" onclick="window.__closeMenuEditor()">رجوع</button></div></div>';
     document.getElementById('menuTxt').value = menuToText(menu);
-    document.getElementById('backMenu').addEventListener('click', function () { renderAll(); });
-    document.getElementById('saveMenu').addEventListener('click', function () {
+    window.__closeMenuEditor = function () { renderAll(); };
+    window.__saveMenu = function (id) {
       var menu2 = textToMenu(document.getElementById('menuTxt').value);
       if (!menu2.length) { toast('المنيو فاضي'); return; }
-      db.collection('wasalha').doc('catalog').collection('stores').doc(storeId).set({
+      db.collection('wasalha').doc('catalog').collection('stores').doc(id).set({
         menuJson: JSON.stringify(menu2),
         priceNote: 'الأسعار من المصدر — تتأكد مع المحل',
         updatedAt: new Date().toISOString()
       }, { merge: true }).then(function () { toast('اتحفظ المنيو'); loadAll(); })
         .catch(function (e) { toast('مش قادر: ' + (e.code || '')); });
-    });
+    };
   }
 
   /* ---------- العملاء ---------- */

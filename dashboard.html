@@ -77,10 +77,11 @@
 </div>
 <div class="bell" id="bell">🔔 فيه طلب جديد — اضغط تشوفه</div>
 
-<script src="assets/config.js?v=5"></script>
+<script src="assets/config.js?v=6"></script>
 <script src="assets/catalog.js?v=3"></script>
 <script src="assets/store-lib.js?v=10"></script>
 <script src="assets/tracklib.js?v=2"></script>
+<script src="assets/notify.js?v=1"></script>
 <script>
 (function () {
   var A = window.WASALHA, DB = A.DB, CFG = A.CFG, ST = A.STATUS;
@@ -144,6 +145,7 @@
         var id = b.getAttribute("data-id"), to = b.getAttribute("data-to");
         DB.setOrderStatus(id, to);
         mirror(id, to);
+        notifyCustomer(id, to);
         if (to === "delivered") toast("الطلب اتسلّم ✅");
         renderOrders();
       });
@@ -320,13 +322,32 @@
     DB.addOrder(o); beep(); renderOrders(); renderMoney();
     toast("طلب جديد " + o.id + " · " + A.money(o.total));
   }
+  function notifyCustomer(id, to) {
+    var o = (DB.ordersOf(orderKey) || []).filter(function (x) { return x.id === id; })[0];
+    if (!o || !o.customerUid || !window.WNotify) return;
+    var txt = {
+      preparing: "طلبك " + id + " بيتجهز دلوقتي",
+      onway: "طلبك " + id + " في الطريق إليك",
+      delivered: "طلبك " + id + " وصل — بالهنا والشفا",
+      canceled: "طلبك " + id + " اتلغى — كلمنا على تليجرام لو محتاج توضيح"
+    }[to];
+    if (!txt) return;
+    window.WNotify.log({ audience: "u_" + o.customerUid, title: "تحديث طلبك", body: txt, kind: "status", orderId: id, orderNo: id });
+  }
+
   function subscribe() {
     var ch = CFG.channels || {};
     if (!ch.base || !ch.orders) return;
     try {
       var es = new EventSource(ch.base + "/" + ch.orders + "/sse");
       es.onmessage = function (ev) {
-        try { var d = JSON.parse(ev.data); if (d.event === "message" && d.message) { incoming(JSON.parse(d.message)); } } catch (e) {}
+        try {
+          var d = JSON.parse(ev.data);
+          if (d.event !== "message" || !d.message) return;
+          var p = JSON.parse(d.message);
+          // القناة العامة مبقتش فيها بيانات العميل — بنعمل صوت وتنبيه والتفاصيل بتيجي من Firestore
+          if (p && p.storeId === orderKey) { beep(); toast("طلب جديد " + (p.id || "") + " · " + A.money(p.total || 0)); }
+        } catch (e) {}
       };
     } catch (e) {}
   }
@@ -345,6 +366,7 @@
         if (!store) { location.href = "merchant.html"; return; }
         document.getElementById("storeName").textContent = store.name;
         document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;
+        if (window.WNotify) window.WNotify.init({ role: "merchant", uid: storeId });
         renderAll();
       });
     });

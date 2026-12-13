@@ -324,6 +324,10 @@
         if (f.phonesJson && f.phonesJson.stringValue) { try { o.phones = JSON.parse(f.phonesJson.stringValue); } catch (e) {} }
         if (f.menuJson && f.menuJson.stringValue) { try { o.menu = JSON.parse(f.menuJson.stringValue); } catch (e) {} }
         if (f.priceNote && f.priceNote.stringValue) o.menuNote = f.priceNote.stringValue;
+        if (f.address && f.address.stringValue) o.address = f.address.stringValue;
+        if (f.photo && f.photo.stringValue) o.photo = f.photo.stringValue;
+        if (f.cat && f.cat.stringValue) o.cat = f.cat.stringValue;
+        if (f.hoursText && f.hoursText.stringValue) o.hoursText = f.hoursText.stringValue;
         map[id] = o;
       });
       list.forEach(function (s) { var o = map[s.id]; if (o) { for (var k in o) s[k] = o[k]; } });

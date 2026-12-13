@@ -34,15 +34,38 @@
     <button id="gateBtn" style="width:100%;padding:13px;border:0;border-radius:13px;background:#C2410C;color:#fff;font:700 15px/1 inherit;cursor:pointer">دخول</button>
   </div>
 </div>
+<script src="assets/config.js?v=3"></script>
 <script>
 (function(){
   var gate=document.getElementById('adminGate');
-  if(sessionStorage.getItem('wasalha_admin')==='1'){gate.style.display='none';return;}
-  document.getElementById('gateBtn').addEventListener('click',function(){
-    var code=(window.WASALHA_CONFIG&&window.WASALHA_CONFIG.admin&&window.WASALHA_CONFIG.admin.code)||'';
-    var v=document.getElementById('adminCode').value;
-    if(v && v===code){sessionStorage.setItem('wasalha_admin','1');gate.style.display='none';}
-    else{document.getElementById('gateMsg').style.display='block';}
+  var msg=document.getElementById('gateMsg'), btn=document.getElementById('gateBtn'), inp=document.getElementById('adminCode');
+  var CFG=(window.WASALHA_CONFIG||{}), ADMIN_UID=(CFG.admin||{}).uid||'', CODE=(CFG.admin||{}).code||'';
+  function deny(t){ msg.textContent=t||'مش مسموح'; msg.style.display='block'; }
+  function unlock(){ gate.style.display='none'; }
+  if(sessionStorage.getItem('wasalha_admin')==='1'){ unlock(); return; }
+  // لازم يكون داخل بالحساب الصح + الكود
+  var s=document.createElement('script'); s.src='assets/store-lib.js?v=4';
+  s.onload=function(){
+    window.WASALHA.loadFirebase(function(ok){
+      if(!ok){ deny('تعذر تحميل خدمة الحسابات'); return; }
+      var a=window.WASALHA.auth();
+      a.onAuthStateChanged(function(u){
+        if(!u || u.uid!==ADMIN_UID){
+          btn.disabled=true; inp.disabled=true;
+          deny('مش مسموح — لازم تدخل بحساب الأدمن');
+        } else {
+          btn.disabled=false; inp.disabled=false;
+          msg.style.display='none';
+        }
+      });
+    });
+  };
+  document.head.appendChild(s);
+  btn.addEventListener('click',function(){
+    var a=window.WASALHA&&window.WASALHA.auth&&window.WASALHA.auth();
+    if(!a||!a.currentUser||a.currentUser.uid!==ADMIN_UID){ deny('مش مسموح — لازم تدخل بحساب الأدمن'); return; }
+    if(inp.value && inp.value===CODE){ sessionStorage.setItem('wasalha_admin','1'); unlock(); }
+    else { deny('مش مسموح'); }
   });
 })();
 </script>

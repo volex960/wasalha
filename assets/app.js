@@ -432,10 +432,12 @@
       order.shopUid = uid || '';
       // في ntfy بنبعت تنبيه خفيف بس (من غير اسم/تليفون/عنوان العميل — القناة عامة)
       var ping = { id: no, storeId: s.id, storeName: s.name, total: order.total, at: order.createdAt };
+      // قناة كل محل لوحدها: اسم طويل عشوائي مشتق من uid المالك، ومفيش أي بيانات عميل عليها
+      var topic = order.shopUid ? orderTopic(order.shopUid) : CONFIG.logs.orders;
       return Promise.all([
         firestoreWrite(order),
         createTrack(order),
-        postLog(CONFIG.logs.orders, JSON.stringify(ping), 'New order ' + no),
+        postLog(topic, JSON.stringify(ping), 'New order ' + no),
         notifyNewOrder(order)
       ]);
     }).then(function () {
@@ -520,6 +522,9 @@
     if (d.per_store && d.per_store[s.id] != null) return Number(d.per_store[s.id]);
     return Number(d.default_fee || 0);
   }
+
+  // اسم قناة إشعارات المحل — نفس الاسم بيتحسب في لوحة المحل من نفس الـuid
+  function orderTopic(uid) { return 'wasalha-kz-o-' + String(uid || '').toLowerCase(); }
 
   function postLog(topic, body, title) {
     var url = CONFIG.logs.base + '/' + topic;
@@ -607,7 +612,8 @@
         '\nالتاريخ: ' + new Date().toLocaleString('ar-EG');
       var btn = $('#jsend'); btn.disabled = true; btn.textContent = 'بيبعت...';
       notifyDoc({ audience: 'admin', title: 'طلب تسجيل محل جديد', body: name + ' · ' + catName(cat) + ' · ' + phone, kind: 'signup' });
-      postLog(CONFIG.logs.signups, text, 'Store signup').then(function () {
+      // على القناة العامة بنبعت اسم المحل ونوعه بس — التليفون والعنوان بيتسجلوا في إشعار الأدمن جوه الموقع
+      postLog(CONFIG.logs.signups, 'محل جديد: ' + name + ' (' + catName(cat) + ')', 'Store signup').then(function () {
         app.innerHTML = '<div class="done"><div class="done__ic">✓</div><h1>وصلنا طلبك</h1>' +
           '<p>هنراجع بيانات محلك ونكلمك على ' + esc(phone) + ' في أقرب وقت.</p>' +
           '<p style="margin-top:18px"><a class="btn btn--primary" href="#/">رجوع للمحلات</a></p></div>' + footer();

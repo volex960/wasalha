@@ -296,19 +296,33 @@
       '\nالاسم: ' + name + '\nالموبايل: ' + phone + '\nالعنوان: ' + addr +
       (notes ? '\nملاحظات: ' + notes : '');
 
+    var fee = deliveryFee(s);
+    var items = cart.lines.map(function (l) {
+      return { name: l.name + (l.variant ? ' (' + l.variant + ')' : ''), price: l.price || 0, qty: l.qty };
+    });
     var order = {
-      no: no, storeId: s.id, storeName: s.name, text: text, total: cartTotal(),
-      name: name, phone: phone, address: addr, notes: notes, at: new Date().toISOString()
+      id: no, storeId: s.id, storeName: s.name,
+      items: items, subtotal: cartTotal(), delivery: fee, total: cartTotal() + fee,
+      customer: { name: name, phone: phone, address: addr, notes: notes },
+      status: 'new', createdAt: new Date().toISOString(),
+      text: text, name: name, phone: phone, address: addr, notes: notes, at: new Date().toISOString()
     };
     var hist = load('orders', []);
     hist.unshift(order); save('orders', hist.slice(0, 40));
     save('last', order);
 
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'بيتسجل...';
-    postLog(CONFIG.logs.orders, text, 'New order ' + no).then(function () {
+    postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no).then(function () {
       cart = { storeId: null, lines: [] }; saveCart();
       location.hash = '#/done/' + no;
     });
+  }
+
+  // سعر المشوار: من ملف الإعداد (سعر المحل أو المنطقة أو الافتراضي)
+  function deliveryFee(s) {
+    var d = CONFIG.delivery || {};
+    if (d.per_store && d.per_store[s.id] != null) return Number(d.per_store[s.id]);
+    return Number(d.default_fee || 0);
   }
 
   function postLog(topic, body, title) {

@@ -215,13 +215,13 @@
       return '<tr><td><b>' + esc(m.name || m.shopName || '—') + '</b><div class="muted">' + esc(m.email || '') + '</div></td>' +
         '<td dir="ltr">' + esc(m.phone || '') + '</td>' +
         '<td><span class="pill ' + cls + '">' + label + '</span></td>' +
-        '<td>' + when(m.createdAt) + '</td>' +
+        '<td class="mob-hide">' + when(m.createdAt) + '</td>' +
         '<td style="white-space:nowrap">' +
           (st !== 'approved' ? '<button class="btn btn--primary" data-ok="' + esc(m.id) + '">موافقة</button> ' : '') +
           (st !== 'rejected' ? '<button class="btn" data-no="' + esc(m.id) + '">رفض</button>' : '') +
         '</td></tr>';
     }).join('');
-    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>الموبايل</th><th>الحالة</th><th>التسجيل</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>الموبايل</th><th>الحالة</th><th class="mob-hide">التسجيل</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     function set(id, status) {
       db.collection('wasalha').doc('merchants').collection('list').doc(id).set({ status: status, reviewedAt: new Date().toISOString() }, { merge: true })
         .then(function () { var m = merchants.filter(function (x) { return x.id === id; })[0]; if (m) m.status = status; toast('اتحفظ'); renderAll(); })
@@ -243,7 +243,7 @@
       return '<tr><td><b>' + esc(u.name || '—') + '</b><div class="muted">' + esc(u.email || '') + '</div></td>' +
         '<td dir="ltr">' + esc(u.phone || '') + '</td><td>' + count + '</td><td>' + when(u.createdAt) + '</td></tr>';
     }).join('');
-    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>العميل</th><th>الموبايل</th><th>طلبات</th><th>التسجيل</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>العميل</th><th>الموبايل</th><th>طلبات</th><th class="mob-hide">التسجيل</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   /* ---------- العمولة ---------- */

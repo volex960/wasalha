@@ -396,8 +396,21 @@
     });
   }
 
+  function appBlock() {
+    var a = CONFIG.app || {};
+    var live = !!a.url;
+    var btn = live
+      ? '<a class="btn btn--primary btn--block" href="' + esc(a.url) + '"' + (a.store ? ' target="_blank" rel="noopener"' : ' download') + '>' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>' +
+        esc(a.label || 'حمّل التطبيق') + '</a>'
+      : '<button class="btn btn--ghost btn--block" disabled>' + esc(a.soon || 'قريبًا') + '</button>';
+    return '<div class="appdl">' +
+      '<div class="appdl__t"><b>' + esc(a.label || 'حمّل التطبيق') + '</b>' +
+      '<span>' + esc(a.note || '') + '</span></div>' + btn + '</div>';
+  }
+
   function footer() {
-    return '<div class="foot"><b>وصلها</b> — طلبات كفر الزيات. الدفع كاش عند الاستلام والتوصيل يُتفق عليه مع المحل.<br>' +
+    return appBlock() + '<div class="foot"><b>وصلها</b> — طلبات كفر الزيات. الدفع كاش عند الاستلام والتوصيل يُتفق عليه مع المحل.<br>' +
       'الأسعار والأرقام من بيانات المحلات المعلنة، وتتأكد مع المحل قبل التحضير.<br>' +
       '<a class="linkish" href="#/join">سجّل محلك</a> · <a class="linkish" href="#/orders">طلباتي</a></div>';
   }

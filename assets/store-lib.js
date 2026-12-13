@@ -1,14 +1,17 @@
 /* =====================================================================
-   وصلها — طبقة التخزين والحسابات
-   ملف واحد بيتحكم في كل حاجة: حسابات المحلات (Firebase Auth على مشروع
-   الدليل kzmed-directory) + تخزين الطلبات والمخزون والكشوف.
-   عشان تنقل التخزين لقاعدة بيانات حقيقية: عدّل الدالة DB تحت وبس.
+   وصلها — طبقة التخزين والحسابات (Firestore + Auth)
+   كل البيانات تحت /wasalha/... في مشروع kzmed-directory:
+     wasalha/merchants/list/{uid}   حساب المحل
+     wasalha/catalog/stores/{id}    كتالوج المحلات والأصناف
+     wasalha/orders/list/{orderId}  الطلبات
+     wasalha/shops/items/{shopId}   المخزون
+     wasalha/payouts/list/{shopId_month}  كشوف العمولة
+   الواجهة متزامنة (كاش في الميموري) والتحديث لحظي بـ onSnapshot،
+   عشان الصفحات تشتغل من غير await.
    ===================================================================== */
 (function (w) {
   "use strict";
   var CFG = w.WASALHA_CONFIG || {};
-
-  /* ---------- Firebase (Auth only — دومين volex960.github.io معتمد) ---------- */
   var FB = {
     apiKey: "AIzaSyDIVZ14AOaeOTT2jDZb6IVBKANl73OayPw",
     authDomain: "kzmed-directory.firebaseapp.com",
@@ -17,78 +20,116 @@
     messagingSenderId: "834132001116",
     appId: "1:834132001116:web:79e373d55156496a294199"
   };
-  var auth = null, fbReady = false;
+  var auth = null, db = null, ready = false, fs = null;
+  var cache = { stores: {}, orders: [], stock: {}, statements: {} };
+  var listeners = [];
 
-  function loadFirebase(cb) {
-    if (fbReady) return cb(true);
-    var s1 = document.createElement("script");
-    s1.src = "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js";
-    s1.onload = function () {
-      var s2 = document.createElement("script");
-      s2.src = "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js";
-      s2.onload = function () {
-        try { w.firebase.initializeApp(FB); auth = w.firebase.auth(); fbReady = true; cb(true); }
-        catch (e) { cb(false); }
-      };
-      s2.onerror = function () { cb(false); };
-      document.head.appendChild(s2);
-    };
-    s1.onerror = function () { cb(false); };
-    document.head.appendChild(s1);
+  function notify() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
+  function onChange(f) { listeners.push(f); }
+
+  /* ---------- تحميل SDK ---------- */
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  function init() {
+    return loadScript("https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js")
+      .then(function () { return loadScript("https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"); })
+      .then(function () { return loadScript("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"); })
+      .then(function () {
+        if (!w.firebase.apps.length) w.firebase.initializeApp(FB);
+        auth = w.firebase.auth(); db = w.firebase.firestore(); fs = w.firebase.firestore;
+        ready = true;
+        return true;
+      })
+      .catch(function () { return false; });
   }
 
-  /* ---------- تخزين محلي مشترك (قابل للتبديل بـ Firestore) ---------- */
-  var NS = "wasalha.v1.";
-  function key(k) { return NS + k; }
-  function read(k, d) {
-    try { var r = localStorage.getItem(key(k)); return r ? JSON.parse(r) : d; } catch (e) { return d; }
+  function ref(kind, sub, id) {
+    // wasalha/{kind}/{sub}/{id}
+    var c = db.collection("wasalha").doc(kind).collection(sub);
+    return id ? c.doc(id) : c;
   }
-  function write(k, v) {
-    try { localStorage.setItem(key(k), JSON.stringify(v)); return true; } catch (e) { return false; }
-  }
-  function uid(p) { return (p || "id") + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+  /* ---------- تحميل كاش + مستمعين لحظيين ---------- */
+  function sync(cb) {
+    if (!ready) { if (cb) cb(false); return; }
+    var jobs = [];
+    jobs.push(ref("merchants", "list").get().then(function (snap) {
+      snap.forEach(function (d) { cache.stores[d.id] = d.data(); });
+    }));
+    jobs.push(ref("orders", "list").orderBy("createdAt", "desc").limit(300).get().then(function (snap) {
+      var a = []; snap.forEach(function (d) { a.push(Object.assign({ id: d.id }, d.data())); });
+      cache.orders = a;
+    }));
+    jobs.push(ref("shops", "items").get().then(function (snap) {
+      snap.forEach(function (d) { cache.stock[d.id] = d.data(); });
+    }));
+    jobs.push(ref("payouts", "list").get().then(function (snap) {
+      snap.forEach(function (d) { cache.statements[d.id] = d.data(); });
+    }));
+    Promise.all(jobs).then(function () {
+      if (cb) cb(true);
+      notify();
+      // لحظي
+      ref("orders", "list").orderBy("createdAt", "desc").limit(50)
+        .onSnapshot(function (snap) {
+          var changed = false;
+          snap.docChanges().forEach(function (ch) {
+            var o = Object.assign({ id: ch.doc.id }, ch.doc.data());
+            var i = cache.orders.findIndex(function (x) { return x.id === o.id; });
+            if (i > -1) cache.orders[i] = o; else cache.orders.unshift(o);
+            changed = true;
+            if (ch.type === "added" && typeof w.onNewOrder === "function") { try { w.onNewOrder(o); } catch (e) {} }
+          });
+          if (changed) notify();
+        }, function () {});
+      ref("merchants", "list").onSnapshot(function (snap) {
+        snap.forEach(function (d) { cache.stores[d.id] = d.data(); });
+        notify();
+      }, function () {});
+    });
+  }
+
+  /* ---------- واجهة متزامنة على الكاش ---------- */
   var DB = {
-    /* محلات */
-    stores: function () { return read("stores", {}); },
-    store: function (id) { return DB.stores()[id] || null; },
-    saveStore: function (s) { var a = DB.stores(); a[s.id] = s; return write("stores", a); },
-    /* طلبات */
-    orders: function () { return read("orders", []); },
-    addOrder: function (o) { var a = DB.orders(); a.unshift(o); write("orders", a); notify(o); return o; },
+    stores: function () { return cache.stores; },
+    store: function (id) { return cache.stores[id] || null; },
+    saveStore: function (s) {
+      cache.stores[s.id] = s;
+      if (ready) ref("merchants", "list", s.id).set(s, { merge: true }).catch(function () {});
+      notify(); return true;
+    },
+    orders: function () { return cache.orders; },
+    ordersOf: function (shopId) { return cache.orders.filter(function (o) { return o.storeId === shopId; }); },
+    addOrder: function (o) {
+      cache.orders.unshift(o);
+      if (ready) ref("orders", "list", o.id).set(o).catch(function () {});
+      notify(); return o;
+    },
     setOrderStatus: function (id, st) {
-      var a = DB.orders();
-      for (var i = 0; i < a.length; i++) if (a[i].id === id) { a[i].status = st; a[i].statusAt = new Date().toISOString(); }
-      write("orders", a); return a;
+      var o = cache.orders.filter(function (x) { return x.id === id; })[0];
+      if (o) { o.status = st; o.statusAt = new Date().toISOString(); }
+      if (ready) ref("orders", "list", id).update({ status: st, statusAt: new Date().toISOString() }).catch(function () {});
+      notify(); return cache.orders;
     },
-    ordersOf: function (storeId) { return DB.orders().filter(function (o) { return o.storeId === storeId; }); },
-    /* مخزون: { storeId: { itemId: {qty, available} } } */
-    stock: function () { return read("stock", {}); },
-    stockOf: function (storeId) { return DB.stock()[storeId] || {}; },
-    setStock: function (storeId, itemId, patch) {
-      var s = DB.stock(); s[storeId] = s[storeId] || {}; s[storeId][itemId] = s[storeId][itemId] || {};
-      Object.assign(s[storeId][itemId], patch); write("stock", s); return s[storeId][itemId];
+    stockOf: function (shopId) { return cache.stock[shopId] || {}; },
+    setStock: function (shopId, itemId, patch) {
+      var s = cache.stock[shopId] || (cache.stock[shopId] = {});
+      s[itemId] = Object.assign(s[itemId] || {}, patch);
+      if (ready) ref("shops", "items", shopId).set(s, { merge: true }).catch(function () {});
+      notify(); return s[itemId];
     },
-    /* كشوف العمولة */
-    statements: function () { return read("statements", {}); },
-    markCollected: function (storeId, month, by) {
-      var s = DB.statements(); s[storeId + "|" + month] = { collected: true, at: new Date().toISOString(), by: by || "admin" };
-      write("statements", s);
+    statements: function () { return cache.statements; },
+    markCollected: function (shopId, month, by) {
+      var id = shopId + "_" + month;
+      cache.statements[id] = { collected: true, at: new Date().toISOString(), by: by || "admin", shopId: shopId, month: month };
+      if (ready) ref("payouts", "list", id).set(cache.statements[id]).catch(function () {});
+      notify();
     }
   };
-
-  /* ---------- بث الطلب لحظيًا (ntfy) + استقبال في لوحة المحل ---------- */
-  function notify(order) {
-    var ch = (CFG.channels || {});
-    if (!ch.base || !ch.orders) return;
-    try {
-      fetch(ch.base + "/" + ch.orders, {
-        method: "POST",
-        headers: { "Title": "order", "Tags": "bell" },
-        body: JSON.stringify(order)
-      });
-    } catch (e) {}
-  }
 
   /* ---------- أدوات ---------- */
   var STATUS = {
@@ -98,47 +139,38 @@
     delivered: { t: "اتسلّم", c: "#15803D" },
     canceled: { t: "ملغي", c: "#B91C1C" }
   };
-
   function money(n) {
     var cur = (CFG.currency || {}).symbol || "ج.م";
-    var v = Math.round(Number(n) || 0);
-    return v.toLocaleString("ar-EG") + " " + cur;
+    return Math.round(Number(n) || 0).toLocaleString("ar-EG") + " " + cur;
   }
-
-  /* ---------- كشف فترة ---------- */
   function periodSummary(orders, days) {
     var since = Date.now() - (days || 30) * 864e5;
-    var list = orders.filter(function (o) {
-      return new Date(o.createdAt).getTime() >= since && o.status !== "canceled";
-    });
+    var list = orders.filter(function (o) { return new Date(o.createdAt).getTime() >= since && o.status !== "canceled"; });
     var total = list.reduce(function (s, o) { return s + (Number(o.total) || 0); }, 0);
     var pct = Number(CFG.commission_percent || 5);
-    return {
-      count: list.length,
-      total: total,
-      commission: Math.round(total * pct) / 100,
-      orders: list
-    };
+    return { count: list.length, total: total, commission: Math.round(total * pct) / 100, orders: list };
   }
-
-  // ربط حساب المحل بمحل موجود في الكتالوج (بالاسم) عشان يستقبل طلباته
   function matchCatalog(name) {
-    var all = w.WASALHA_STORES || [];
-    var n = String(name || "").trim();
-    for (var i = 0; i < all.length; i++) {
-      if (all[i].name.trim() === n) return all[i].id;
-    }
-    for (var j = 0; j < all.length; j++) {
-      if (n && (all[j].name.indexOf(n) > -1 || n.indexOf(all[j].name) > -1)) return all[j].id;
-    }
+    var all = w.WASALHA_STORES || [], n = String(name || "").trim();
+    for (var i = 0; i < all.length; i++) if (all[i].name.trim() === n) return all[i].id;
+    for (var j = 0; j < all.length; j++) if (n && (all[j].name.indexOf(n) > -1 || n.indexOf(all[j].name) > -1)) return all[j].id;
     return null;
+  }
+  function seedCatalog() {
+    // ينشر كتالوج المحلات على Firestore مرة واحدة (قراءة للكل)
+    if (!ready || !(w.WASALHA_STORES || []).length) return;
+    var c = ref("catalog", "stores");
+    w.WASALHA_STORES.forEach(function (s) {
+      c.doc(s.id).set({ name: s.name, cat: s.cat, phones: s.phones || [], menu: s.menu || [], updatedAt: new Date().toISOString() }, { merge: true }).catch(function () {});
+    });
   }
 
   w.WASALHA = {
-    matchCatalog: matchCatalog,
-    CFG: CFG, FB: FB, DB: DB, STATUS: STATUS,
-    money: money, uid: uid, periodSummary: periodSummary,
-    loadFirebase: loadFirebase,
-    auth: function () { return auth; }
+    FB: FB, CFG: CFG, DB: DB, STATUS: STATUS, cache: cache,
+    money: money, periodSummary: periodSummary, matchCatalog: matchCatalog,
+    init: init, sync: sync, onChange: onChange, seedCatalog: seedCatalog,
+    auth: function () { return auth; },
+    ready: function () { return ready; },
+    loadFirebase: function (cb) { init().then(function (ok) { if (ok && auth) { try { seedCatalog(); } catch (e) {} } cb(ok); }); }
   };
 })(window);

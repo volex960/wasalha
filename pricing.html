@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قائمة الأسعار — وصلها</title>
+<meta name="description" content="أسعار التوصيل وعمولة المحلات في وصلها.">
+<meta name="theme-color" content="#FF6E01">
+<link rel="icon" href="assets/brand/app-icon-96.png" type="image/png">
+<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/ui2.css?v=1">
+</head>
+<body>
+<header class="hd">
+  <div class="hd__in">
+    <a class="hd__logo" href="index.html" aria-label="وصلها — الرئيسية">
+      <img src="assets/brand/bike.png" alt="">
+      <span><span class="hd__name">وصلها</span><span class="hd__sub">توصيل طلبات كفر الزيات</span></span>
+    </a>
+    <nav class="hd__nav" aria-label="القائمة الرئيسية">
+      <a href="index.html" data-nav="home">الرئيسية</a>
+      <a href="index.html#/c/pharmacies" data-nav="pharmacies">الصيدليات</a>
+      <a href="index.html#/c/retail" data-nav="retail">المحلات</a>
+      <a href="index.html#/c/markets" data-nav="markets">الأسواق</a>
+      <a href="index.html#/c/restaurants" data-nav="restaurants">المطاعم</a>
+      <a href="index.html#/c/cafes" data-nav="cafes">الكافيهات</a>
+      <a href="about.html">من نحن</a>
+      <a href="contact.html">اتصل بنا</a>
+      <a href="pricing.html" class="on">قائمة الأسعار</a>
+    </nav>
+    <div class="hd__act">
+      <a class="hd__acc" href="account.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        حسابي
+      </a>
+      <button class="hd__ico" id="shareBtn" type="button" aria-label="مشاركة التطبيق">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      </button>
+      <a class="hd__ico" href="#/cart" aria-label="السلة">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+        <span class="hd__badge" id="badge" hidden>0</span>
+      </a>
+      <button class="hd__burger" id="burger" type="button" aria-label="القائمة"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="msheet" id="msheet">
+  <div class="msheet__bg" data-close></div>
+  <div class="msheet__box">
+    <div class="msheet__top"><span>القائمة</span><button class="msheet__x" data-close type="button" aria-label="إغلاق">✕</button></div>
+    <div class="msheet__list">
+      <a href="index.html" data-nav="home"><em>🏠</em>الرئيسية</a>
+      <a href="index.html#/c/pharmacies" data-nav="pharmacies"><em>💊</em>الصيدليات</a>
+      <a href="index.html#/c/retail" data-nav="retail"><em>🛍️</em>المحلات</a>
+      <a href="index.html#/c/markets" data-nav="markets"><em>🛒</em>الأسواق</a>
+      <a href="index.html#/c/restaurants" data-nav="restaurants"><em>🍗</em>المطاعم</a>
+      <a href="index.html#/c/cafes" data-nav="cafes"><em>☕</em>الكافيهات</a>
+      <a href="about.html"><em>ℹ️</em>من نحن</a>
+      <a href="contact.html"><em>📞</em>اتصل بنا</a>
+      <a href="pricing.html"><em>💵</em>قائمة الأسعار</a>
+    </div>
+    <div class="msheet__cta">
+      <a href="auth.html">إنشاء حساب</a>
+      <a href="auth.html" class="pri">تسجيل الدخول</a>
+    </div>
+    <div class="msheet__cta" style="grid-template-columns:1fr">
+      <a href="#" id="shareBtn2">🔗 مشاركة التطبيق</a>
+    </div>
+  </div>
+</div>
+
+<main class="page">
+<h1>قائمة الأسعار</h1>
+<p class="lead">أسعار واضحة من غير مفاجآت. كل حاجة ظاهرة قبل ما تأكد الطلب.</p>
+<h2>للعميل</h2>
+<table class="tbl">
+  <tr><th>الخدمة</th><th>السعر</th></tr>
+  <tr><td>توصيل داخل كفر الزيات</td><td>١٠ ج.م للمشوار</td></tr>
+  <tr><td>توصيل للمناطق البعيدة (الدلجمون، شبرا النملة، السلخانه، كفر حجازي)</td><td>٢٠ ج.م للمشوار</td></tr>
+  <tr><td>الدفع</td><td>كاش عند الاستلام — مفيش دفع أونلاين</td></tr>
+  <tr><td>رسوم إضافية أو مخفية</td><td>مفيش</td></tr>
+</table>
+<div class="note">سعر المشوار بيظهر في السلة وفي الفاتورة قبل التأكيد. لو المحل ليه سعر مشوار خاص، بيظهر هو كمان قبل الطلب.</div>
+<h2>للمحلات</h2>
+<table class="tbl">
+  <tr><th>البند</th><th>التفاصيل</th></tr>
+  <tr><td>الانضمام والتسجيل</td><td>مجاني</td></tr>
+  <tr><td>عمولة وصلها</td><td>٥٪ من قيمة كل طلب</td></tr>
+  <tr><td>اشتراك شهري</td><td>مفيش</td></tr>
+  <tr><td>كشف الحساب</td><td>بيظهر في لوحة المحل مع كل الطلبات والعمولة</td></tr>
+</table>
+<h2>أمثلة</h2>
+<table class="tbl">
+  <tr><th>طلب بـ</th><th>التوصيل</th><th>الإجمالي اللي بتدفعه</th></tr>
+  <tr><td>٥٠ ج.م</td><td>١٠ ج.م</td><td>٦٠ ج.م</td></tr>
+  <tr><td>١٥٠ ج.م</td><td>١٠ ج.م</td><td>١٦٠ ج.م</td></tr>
+  <tr><td>١٥٠ ج.م (منطقة بعيدة)</td><td>٢٠ ج.م</td><td>١٧٠ ج.م</td></tr>
+</table>
+<div class="cta"><a href="index.html">ابدأ طلبك</a><a class="ghost" href="merchant.html">انضم كمحل</a></div>
+</main>
+<footer class="foot2"><div class="foot2__in">
+  <div><div class="foot2__brand"><img src="assets/brand/bike.png" alt=""><b>وصلها</b></div>
+    <p>توصيل طلبات كفر الزيات: مطاعم، كافيهات، صيدليات وأسواق. الدفع كاش عند الاستلام، وسعر المشوار ظاهر قبل ما تطلب.</p></div>
+  <div><h3>أقسام</h3><a href="index.html#/c/restaurants">المطاعم</a><a href="index.html#/c/cafes">الكافيهات</a>
+    <a href="index.html#/c/pharmacies">الصيدليات</a><a href="index.html#/c/markets">الأسواق</a><a href="index.html#/c/retail">المحلات</a></div>
+  <div><h3>وصلها</h3><a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a>
+    <a href="pricing.html">قائمة الأسعار</a><a href="account.html">حسابي</a><a href="merchant.html">سجّل محلك</a></div>
+</div><div class="foot2__bar">© وصلها — طلبات كفر الزيات · الدفع كاش عند الاستلام</div></footer>
+<script>
+(function(){
+  var sheet=document.getElementById('msheet');
+  function open(){sheet.classList.add('on');document.body.style.overflow='hidden'}
+  function close(){sheet.classList.remove('on');document.body.style.overflow=''}
+  document.getElementById('burger').addEventListener('click',open);
+  Array.prototype.forEach.call(sheet.querySelectorAll('[data-close]'),function(el){el.addEventListener('click',close)});
+  Array.prototype.forEach.call(sheet.querySelectorAll('a'),function(a){a.addEventListener('click',close)});
+  function share(){
+    var url=location.origin+'/wasalha/';
+    if(navigator.share){navigator.share({title:'وصلها — توصيل طلبات كفر الزيات',url:url}).catch(function(){});return}
+    if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){alert('اتنسخ لينك وصلها')}).catch(function(){});return}
+    prompt('لينك وصلها:',url);
+  }
+  document.getElementById('shareBtn').addEventListener('click',share);
+  document.getElementById('shareBtn2').addEventListener('click',function(e){e.preventDefault();share()});
+})();
+</script>
+</body>
+</html>

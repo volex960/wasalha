@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مندوب وصلها</title>
+<meta name="theme-color" content="#1F2937">
+<link rel="icon" href="assets/brand/app-icon-96.png">
+<style>
+:root{--o:#FF6E01;--od:#C2410C;--bg:#F6F3ED;--ink:#232019;--ink2:#6B6157;--line:#E9E1D4;--ok:#15803D;--blue:#0369A1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:120px}
+header{background:#1F2937;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+header img{width:34px;height:34px;border-radius:9px;background:#fff}
+header b{font-size:15px}
+header .sp{flex:1}
+header .live{font-size:11.5px;background:#374151;border-radius:999px;padding:5px 10px;font-weight:700}
+header .live.on{background:var(--ok)}
+.wrap{max-width:540px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+h1{font-size:18px;margin:0 0 3px}
+h2{font-size:14px;margin:0 0 8px;color:var(--ink2)}
+.muted{color:var(--ink2);font-size:13px;line-height:1.6}
+.big{font-size:20px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row b{font-weight:800}
+.acts{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:30}
+.acts .in{max-width:540px;margin:0 auto;display:flex;gap:8px}
+button{font:800 15px inherit;border-radius:14px;border:0;padding:15px;cursor:pointer}
+.primary{flex:1;background:var(--od);color:#fff}
+.primary:disabled{background:#C9BEB0}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);padding:15px 16px}
+a.tel,a.nav{display:inline-block;text-decoration:none;background:#F1F7F2;color:var(--ok);border:1px solid #CDE7D4;border-radius:11px;padding:9px 13px;font-weight:800;font-size:13px}
+a.nav{background:#EFF6FB;color:var(--blue);border-color:#CFE4F3}
+.chip{display:inline-block;border-radius:999px;padding:5px 11px;color:#fff;font:800 12.5px inherit}
+.items{font-size:14px;line-height:1.9}
+.items .it{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:7px 0}
+.items .it:last-child{border-bottom:0}
+.note{background:#FFF8ED;border:1px solid #F3E3CF;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:16px;padding:16px;font-size:14px;line-height:1.7}
+.hide{display:none!important}
+#toast{position:fixed;top:12px;inset-inline:12px;background:var(--ok);color:#fff;padding:12px 14px;border-radius:12px;font:800 13.5px inherit;display:none;z-index:60;text-align:center;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header>
+  <img src="assets/brand/bike.png" alt="">
+  <b>شاشة المندوب</b>
+  <span class="sp"></span>
+  <span class="live" id="live">الموقع مقفول</span>
+</header>
+
+<div class="wrap">
+  <div id="err" class="err hide">
+    <b>اللينك مش مظبوط</b>
+    <div style="margin-top:6px">اطلب من المحل يبعتلك لينك الطلب تاني من لوحة المحل.</div>
+  </div>
+
+  <div id="body" class="hide">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div><h1 id="storeName">—</h1><div class="muted" id="orderNo" dir="ltr"></div></div>
+        <span class="chip" id="chip">—</span>
+      </div>
+      <div class="muted" id="addrLine" style="margin-top:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <a class="tel" id="callCust" href="#">اتصل بالعميل</a>
+        <a class="nav" id="navCust" href="#" target="_blank" rel="noopener">افتح العنوان على الخريطة</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>الطلب</h2>
+      <div class="items" id="items"></div>
+      <div class="row" style="margin-top:8px"><span>المطلوب تحصيله (كاش)</span><b class="big" id="total">—</b></div>
+    </div>
+
+    <div class="card" id="noteCard" style="display:none">
+      <h2>ملاحظات العميل</h2>
+      <div class="muted" id="notes" style="color:#232019;font-size:14px"></div>
+    </div>
+
+    <div class="card">
+      <h2>مشاركة الموقع</h2>
+      <div class="muted">لما تشغّلها، العميل يشوف مكانك على الخريطة وهو مستني الطلب.</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="ghost" id="locBtn" style="flex:1">تشغيل مشاركة الموقع</button>
+      </div>
+      <div class="muted" id="locMsg" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="acts hide" id="acts">
+  <div class="in">
+    <button class="primary" id="mainBtn">—</button>
+    <button class="ghost" id="cancelBtn" title="إلغاء">✕</button>
+  </div>
+</div>
+
+<script src="assets/tracklib.js?v=1"></script>
+<script>
+(function () {
+  var T = window.WASALHA_TRACK;
+  var ST = { new: { t: "طلب جديد", c: "#C2410C" }, preparing: { t: "بيتجهز", c: "#B45309" }, onway: { t: "في الطريق", c: "#0369A1" }, delivered: { t: "اتسلّم", c: "#15803D" }, canceled: { t: "ملغي", c: "#B91C1C" } };
+  var NEXT = { new: { to: "preparing", label: "قبلت الطلب — بيجهز" }, preparing: { to: "onway", label: "استلمت الطلب وطلعت" }, onway: { to: "delivered", label: "تم التسليم ✅" } };
+  var $ = function (s) { return document.querySelector(s); };
+  var taskId = new URLSearchParams(location.search).get("k") || "";
+  var task = null, watchId = null, lastSent = 0, lastPos = null;
+
+  function money(n) { return (Math.round(Number(n) || 0)).toLocaleString("ar-EG") + " ج.م"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(function () { t.style.display = "none"; }, 2400); }
+
+  function render(t) {
+    if (!t) { document.getElementById("err").classList.remove("hide"); document.getElementById("body").classList.add("hide"); document.getElementById("acts").classList.add("hide"); return; }
+    task = t;
+    document.getElementById("err").classList.add("hide");
+    document.getElementById("body").classList.remove("hide");
+    document.getElementById("acts").classList.remove("hide");
+    document.getElementById("storeName").textContent = t.storeName || "المحل";
+    document.getElementById("orderNo").textContent = t.orderId || "";
+    var s = ST[t.status] || ST.new;
+    var chip = document.getElementById("chip");
+    chip.textContent = s.t; chip.style.background = s.c;
+
+    var c = t.customer || {};
+    document.getElementById("addrLine").innerHTML = "<b>" + esc(c.name || "") + "</b> · " + esc(c.phone || "") + "<br>" + esc(c.address || "");
+    var call = document.getElementById("callCust");
+    if (c.phone) { call.href = "tel:" + c.phone; call.style.display = "inline-block"; } else call.style.display = "none";
+    var nav = document.getElementById("navCust");
+    if (c.address) {
+      nav.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.address + " كفر الزيات");
+      nav.style.display = "inline-block";
+    } else nav.style.display = "none";
+
+    document.getElementById("items").innerHTML = (t.items || []).map(function (it) {
+      return '<div class="it"><span>' + esc(it.qty) + "× " + esc(it.name) + '</span><b>' + (it.price ? money(it.price * it.qty) : "السعر يتأكد") + "</b></div>";
+    }).join("") || '<div class="muted">مفيش تفاصيل أصناف.</div>';
+    document.getElementById("total").textContent = money(t.total);
+
+    var nc = document.getElementById("noteCard");
+    if (c.notes) { nc.style.display = "block"; document.getElementById("notes").textContent = c.notes; }
+    else nc.style.display = "none";
+
+    var nx = NEXT[t.status];
+    var mb = document.getElementById("mainBtn");
+    if (nx) { mb.disabled = false; mb.textContent = nx.label; mb.setAttribute("data-to", nx.to); }
+    else { mb.disabled = true; mb.textContent = t.status === "delivered" ? "الطلب اتسلّم ✅" : "الطلب ملغي"; mb.removeAttribute("data-to"); }
+    document.getElementById("cancelBtn").style.display = (t.status === "delivered" || t.status === "canceled") ? "none" : "block";
+  }
+
+  function setStatus(to) {
+    if (!task) return;
+    var at = new Date().toISOString();
+    document.getElementById("mainBtn").disabled = true;
+    T.saveTask(taskId, { status: to, statusAt: at }).then(function () {
+      var patch = { status: to, statusAt: at, updatedAt: at };
+      if (task.driverName) patch.driverName = task.driverName;
+      if (task.driverPhone) patch.driverPhone = task.driverPhone;
+      return T.saveTrack(task.orderId, patch);
+    }).then(function () {
+      toast(to === "delivered" ? "تم التسليم ✅" : "اتحدث الحالة");
+      if (to === "delivered") stopLoc();
+    });
+  }
+
+  function pushLoc(pos) {
+    if (!task) return;
+    var at = new Date().toISOString();
+    var patch = { lat: pos.coords.latitude, lng: pos.coords.longitude, locAt: at, updatedAt: at };
+    T.saveTrack(task.orderId, patch);
+    T.saveTask(taskId, patch);
+    document.getElementById("locMsg").textContent = "آخر تحديث للموقع: " + new Date().toLocaleTimeString("ar-EG");
+  }
+
+  function startLoc() {
+    if (!navigator.geolocation) { document.getElementById("locMsg").textContent = "الموبايل مش بيدعم تحديد الموقع."; return; }
+    watchId = navigator.geolocation.watchPosition(function (pos) {
+      lastPos = pos;
+      var now = Date.now();
+      if (now - lastSent > 25000) { lastSent = now; pushLoc(pos); }
+      document.getElementById("locMsg").textContent = "بيشارك موقعك — العميل شايفك على الخريطة.";
+    }, function (e) {
+      document.getElementById("locMsg").textContent = "مش قادر أوصل للموقع. اتأكد إن إذن الموقع مسموح للمتصفح.";
+    }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+    var lv = document.getElementById("live");
+    lv.textContent = "الموقع شغال"; lv.classList.add("on");
+    document.getElementById("locBtn").textContent = "إيقاف مشاركة الموقع";
+  }
+  function stopLoc() {
+    if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    var lv = document.getElementById("live");
+    lv.textContent = "الموقع مقفول"; lv.classList.remove("on");
+    var b = document.getElementById("locBtn"); if (b) b.textContent = "تشغيل مشاركة الموقع";
+  }
+
+  document.getElementById("mainBtn").addEventListener("click", function () {
+    var to = this.getAttribute("data-to");
+    if (to) setStatus(to);
+  });
+  document.getElementById("cancelBtn").addEventListener("click", function () {
+    if (confirm("متأكد إنك عايز تلغي الطلب؟")) setStatus("canceled");
+  });
+  document.getElementById("locBtn").addEventListener("click", function () {
+    if (watchId == null) startLoc(); else stopLoc();
+  });
+
+  if (!taskId) { document.getElementById("err").classList.remove("hide"); }
+  else {
+    T.watchTask(taskId, render);
+    setInterval(function () { if (watchId != null && lastPos) pushLoc(lastPos); }, 60000);
+  }
+})();
+</script>
+</body>
+</html>

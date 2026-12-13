@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصلها — حسابي</title>
+<link rel="icon" href="assets/brand/app-icon-96.png">
+<link rel="stylesheet" href="assets/style.css?v=8">
+<style>
+  .auth-wrap{max-width:480px;margin:0 auto;padding:18px 16px 60px}
+  .card2{background:#fff;border:1px solid #EFE6D8;border-radius:20px;padding:20px;box-shadow:0 18px 40px -30px rgba(0,0,0,.35)}
+  h1{font-size:22px;margin:4px 0 4px}
+  p.sub{color:#6B6257;font-size:13.5px;margin:0 0 18px}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#3B3630}
+  .fld input{width:100%;padding:13px 14px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;background:#FDFBF7}
+  .fld input:focus{outline:2px solid #FF6E01;outline-offset:1px;border-color:#FF6E01}
+  .btn-main{width:100%;padding:14px;border:0;border-radius:14px;background:#C2410C;color:#fff;font:700 15px/1 inherit;margin-top:6px;cursor:pointer}
+  .btn-ghost{width:100%;padding:13px;border:1px solid #E4D9C8;border-radius:14px;background:#fff;color:#3B3630;font:700 14px/1 inherit;margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .sep{display:flex;align-items:center;gap:10px;color:#9A9084;font-size:12px;margin:16px 0 6px}
+  .sep:before,.sep:after{content:"";flex:1;height:1px;background:#EDE3D4}
+  .err{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+  .ok{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+  .switch{text-align:center;font-size:13.5px;margin-top:16px;color:#6B6257}
+  .switch a{color:#C2410C;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar__in">
+  <a class="logo" href="./"><span class="logo__mark"><img src="assets/brand/bike.png" alt=""></span>
+    <span class="logo__txt"><span class="logo__name">وصلها</span><span class="logo__sub">توصيل طلبات كفر الزيات</span></span></a>
+</div></header>
+
+<main class="auth-wrap">
+  <div class="err" id="err"></div>
+  <div class="ok" id="ok"></div>
+
+  <section class="card2" id="signupCard">
+    <h1>اعمل حسابك في وصلها</h1>
+    <p class="sub">الحساب بيخليك تطلب وتتابع طلباتك وتعيد الطلب بضغطة.</p>
+    <button class="btn-main" id="googleBtnTop" type="button" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1F2937;border:2px solid #C2410C">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt=""> المتابعة بجوجل
+    </button>
+    <div class="sep">أو بالإيميل</div>
+    <form id="signupForm">
+      <div class="fld"><label for="sname">اسمك</label><input id="sname" required autocomplete="name" placeholder="اسمك بالكامل"></div>
+      <div class="fld"><label for="sphone">رقم الموبايل</label><input id="sphone" required inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel"></div>
+      <div class="fld"><label for="semail">الإيميل</label><input id="semail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="fld"><label for="spass">كلمة السر</label><input id="spass" type="password" required minlength="6" autocomplete="new-password" placeholder="٦ حروف على الأقل"></div>
+      <button class="btn-main" id="signupBtn" type="submit">إنشاء الحساب</button>
+    </form>
+    <p class="switch">عندك حساب؟ <a href="#" id="toLogin">تسجيل الدخول</a></p>
+  </section>
+
+  <section class="card2" id="completeCard" style="display:none">
+    <h1>كمّل بياناتك</h1>
+    <p class="sub">محتاجين اسمك ورقم موبايلك عشان الطلب يوصلك.</p>
+    <div class="fld"><label for="cname">اسمك</label><input id="cname" required placeholder="اسمك"></div>
+    <div class="fld"><label for="cphone">رقم الموبايل</label><input id="cphone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <button class="btn-main" id="completeBtn" type="button">خلّص</button>
+  </section>
+
+  <section class="card2" id="loginCard" style="display:none">
+    <h1>تسجيل الدخول</h1>
+    <p class="sub">ادخل بحسابك عشان تطلب وتتابع طلباتك.</p>
+    <button class="btn-main" id="googleBtnTop2" type="button" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1F2937;border:2px solid #C2410C">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt=""> الدخول بجوجل
+    </button>
+    <div class="sep">أو بالإيميل</div>
+    <form id="loginForm">
+      <div class="fld"><label for="lemail">الإيميل</label><input id="lemail" type="email" required autocomplete="email"></div>
+      <div class="fld"><label for="lpass">كلمة السر</label><input id="lpass" type="password" required autocomplete="current-password"></div>
+      <button class="btn-main" id="loginBtn" type="submit">دخول</button>
+    </form>
+    <p class="switch"><a href="#" id="forgot">نسيت كلمة السر؟</a> · <a href="#" id="toSignup">حساب جديد</a></p>
+  </section>
+</main>
+
+<script src="assets/config.js?v=4"></script>
+<script src="assets/store-lib.js?v=9"></script>
+<script>
+(function () {
+  var A = window.WASALHA, DB = A.DB;
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var next = params.get("next") || "account.html";
+  function err(m){ $("err").textContent=m; $("err").style.display="block"; $("ok").style.display="none"; window.scrollTo(0,0); }
+  function ok(m){ $("ok").textContent=m; $("ok").style.display="block"; $("err").style.display="none"; window.scrollTo(0,0); }
+  function friendly(e){
+    var c=(e&&e.code)||"";
+    if(c.indexOf("email-already-in-use")>-1) return "الإيميل ده متسجل قبل كده — جرّب تسجيل الدخول.";
+    if(c.indexOf("invalid-email")>-1) return "الإيميل مش صح.";
+    if(c.indexOf("weak-password")>-1) return "كلمة السر ضعيفة — ٦ حروف على الأقل.";
+    if(c.indexOf("wrong-password")>-1||c.indexOf("invalid-credential")>-1) return "الإيميل أو كلمة السر غلط.";
+    if(c.indexOf("user-not-found")>-1) return "مفيش حساب بالإيميل ده.";
+    if(c.indexOf("too-many-requests")>-1) return "محاولات كتير، استنى شوية.";
+    if(c.indexOf("popup-closed")>-1) return "قفلت نافذة جوجل قبل ما تكمّل.";
+    return (e&&e.message)||"حصلت مشكلة، جرب تاني.";
+  }
+  function saveUser(u, name, phone){
+    var doc = { uid: u.uid, role: "customer", name: name||"", phone: phone||"", email: u.email||"", addresses: [], createdAt: new Date().toISOString() };
+    var db = window.firebase.firestore();
+    return db.collection("wasalha").doc("users").collection("list").doc(u.uid).set(doc, { merge: true });
+  }
+  function go(){ location.href = next; }
+
+  A.loadFirebase(function (ready) {
+    if (!ready) { err("تعذر تحميل خدمة الحسابات. اتأكد من النت."); return; }
+    var auth = A.auth();
+    auth.onAuthStateChanged(function (u) { if (u) go(); });
+
+    $("signupForm").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var name=$("sname").value.trim(), phone=$("sphone").value.trim(), em=$("semail").value.trim(), pw=$("spass").value;
+      if (name.length < 3) return err("اكتب اسمك.");
+      if (!/^01[0-9]{9}$/.test(phone)) return err("رقم مصري من ١١ رقم يبدأ بـ 01.");
+      $("signupBtn").disabled = true;
+      auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
+        return saveUser(cred.user, name, phone).then(go);
+      }).catch(function (e) { err(friendly(e)); }).then(function(){ $("signupBtn").disabled=false; });
+    });
+
+    function afterGoogle(u) {
+      var db = window.firebase.firestore();
+      return db.collection("wasalha").doc("users").collection("list").doc(u.uid).get().then(function (d) {
+        if (d.exists && d.data().phone) { go(); return; }
+        showComplete(u);
+      }).catch(function () { showComplete(u); });
+    }
+    function google() {
+      var p = new firebase.auth.GoogleAuthProvider();
+      p.setCustomParameters({ prompt: "select_account", hl: "ar" });
+      auth.signInWithPopup(p).then(function (cred) { return afterGoogle(cred.user); })
+        .catch(function (e) { err(friendly(e)); });
+    }
+    $("googleBtnTop").addEventListener("click", google);
+    $("googleBtnTop2").addEventListener("click", google);
+
+    $("loginForm").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      $("loginBtn").disabled = true;
+      auth.signInWithEmailAndPassword($("lemail").value.trim(), $("lpass").value)
+        .catch(function (e) { err(friendly(e)); })
+        .then(function(){ $("loginBtn").disabled=false; });
+    });
+
+    $("forgot").addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var em = $("lemail").value.trim();
+      if (!em) return err("اكتب الإيميل الأول.");
+      auth.sendPasswordResetEmail(em, { url: location.origin + location.pathname })
+        .then(function(){ ok("بعتنالك لينك تغيير كلمة السر على " + em); })
+        .catch(function (e) { err(friendly(e)); });
+    });
+
+    function showComplete(u) {
+      $("signupCard").style.display="none"; $("loginCard").style.display="none"; $("completeCard").style.display="block";
+      if (u.displayName) $("cname").value = u.displayName;
+    }
+    $("completeBtn").addEventListener("click", function () {
+      var name=$("cname").value.trim(), phone=$("cphone").value.trim();
+      if (name.length<3) return err("اكتب اسمك.");
+      if (!/^01[0-9]{9}$/.test(phone)) return err("رقم مصري من ١١ رقم يبدأ بـ 01.");
+      saveUser(auth.currentUser, name, phone).then(go).catch(function(e){ err(friendly(e)); });
+    });
+
+    $("toLogin").addEventListener("click", function(e){ e.preventDefault(); $("signupCard").style.display="none"; $("loginCard").style.display="block"; });
+    $("toSignup").addEventListener("click", function(e){ e.preventDefault(); $("loginCard").style.display="none"; $("signupCard").style.display="block"; });
+  });
+})();
+</script>
+</body>
+</html>

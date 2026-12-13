@@ -262,7 +262,7 @@
 
     app.innerHTML =
       '<a class="back" href="#/">→ كل المحلات</a>' +
-      '<div class="cover"><div class="tile tile--' + s.tint + '">' + s.emoji + '</div>' +
+      '<div class="cover">' + (s.photo ? '<img src="' + esc(s.photo) + '" alt="' + esc(s.name) + '" style="width:100%;height:100%;object-fit:cover;display:block">' : '<div class="tile tile--' + s.tint + '">' + s.emoji + '</div>') +
         '<div><h1>' + esc(s.name) + '</h1><p>' + esc(s.desc) + '</p></div></div>' +
       '<div class="info">' +
         '<div class="info__row"><span class="info__ic">📍</span><div>' + esc(s.address) + '</div></div>' +

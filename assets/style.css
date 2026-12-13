@@ -37,10 +37,10 @@ body.has-cart main{padding-bottom:104px}
 .top{position:sticky;top:0;z-index:40;background:rgba(250,246,238,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top__in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
 .logo{display:flex;align-items:center;gap:9px;min-width:0}
-.logo__mark{width:34px;height:34px;border-radius:11px;background:transparent;display:grid;place-items:center;flex:0 0 auto}
+.logo__mark{width:44px;height:38px;border-radius:0;background:transparent;display:grid;place-items:center;flex:0 0 auto}
 .logo__txt{display:flex;flex-direction:column;line-height:1.1;min-width:0}
 .logo__name{font-size:18px;font-weight:800;letter-spacing:-.2px;color:#12232B}
-.logo__sub{font-size:11px;color:var(--muted);font-weight:600}
+.logo__sub{letter-spacing:0;font-size:11px;color:var(--muted);font-weight:600}
 .top__spacer{flex:1}
 .icon-btn{position:relative;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--brand)}
 .badge[hidden]{display:none}
@@ -196,5 +196,5 @@ body.has-cart main{padding-bottom:104px}
 .appdl__t b{font-size:15.5px}
 .appdl__t span{font-size:12.5px;color:var(--muted);line-height:1.6}
 
-.logo__mark img{width:100%;height:100%;border-radius:11px;object-fit:cover}
+.logo__mark img{width:100%;height:100%;object-fit:contain}
 .logo__mark--lg{width:40px;height:40px;border-radius:12px}

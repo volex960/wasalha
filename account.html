@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصلها — حسابي</title>
+<link rel="icon" href="assets/brand/app-icon-96.png">
+<link rel="stylesheet" href="assets/style.css?v=8">
+<style>
+  body{background:#FAF6EE}
+  .acc{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #EFE6D8;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+  .bar h1{font-size:17px;margin:0}
+  .bar small{color:#7A7167;font-size:12px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;overflow:auto}
+  .tab{flex:0 0 auto;border:1px solid #E4D9C8;background:#fff;border-radius:12px;padding:9px 14px;font:700 13px/1 inherit;color:#4A4238;cursor:pointer}
+  .tab.on{background:#C2410C;border-color:#C2410C;color:#fff}
+  .card{background:#fff;border:1px solid #EFE6D8;border-radius:16px;padding:14px;margin-bottom:12px}
+  .ord{border:1px solid #EFE6D8;border-radius:14px;padding:12px;margin-bottom:10px}
+  .ord__h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .st{font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 9px;color:#fff}
+  .muted{color:#8A8074;font-size:12.5px}
+  .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .acts button{border:1px solid #E4D9C8;background:#fff;border-radius:10px;padding:8px 11px;font:700 12.5px/1 inherit;cursor:pointer}
+  .acts button.primary{background:#C2410C;border-color:#C2410C;color:#fff}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#3B3630}
+  .fld input,.fld textarea{width:100%;padding:12px 13px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;background:#FDFBF7}
+  .save{width:100%;padding:13px;border:0;border-radius:13px;background:#C2410C;color:#fff;font:700 15px/1 inherit;cursor:pointer}
+  .addr{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #F3ECE1;padding:9px 0}
+  .addr:last-child{border-bottom:0}
+  #toast{position:fixed;top:12px;inset-inline:12px;background:#15803D;color:#fff;padding:11px 14px;border-radius:12px;font:700 13px/1.3 inherit;display:none;z-index:60;text-align:center}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="acc">
+  <div class="bar">
+    <div><h1 id="who">حسابي</h1><small id="whoSub">…</small></div>
+    <div style="display:flex;gap:8px">
+      <a href="./" style="border:1px solid #E4D9C8;background:#fff;border-radius:10px;padding:8px 11px;font:700 12.5px/1 inherit;color:#3B3630;text-decoration:none">المتجر</a>
+      <button id="logout" style="border:1px solid #E4D9C8;background:#fff;border-radius:10px;padding:8px 11px;font:700 12.5px/1 inherit;cursor:pointer">خروج</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="orders">طلباتي</button>
+    <button class="tab" data-tab="me">بياناتي</button>
+    <button class="tab" data-tab="settings">الحساب</button>
+  </div>
+
+  <section id="tab-orders"></section>
+  <section id="tab-me" style="display:none"></section>
+  <section id="tab-settings" style="display:none"></section>
+</div>
+
+<script src="assets/config.js?v=4"></script>
+<script src="assets/store-lib.js?v=9"></script>
+<script>
+(function () {
+  var A = window.WASALHA, CFG = A.CFG, ST = A.STATUS;
+  var uid = null, profile = { name: "", phone: "", addresses: [] }, orders = [];
+  var db = null;
+  function $(s){ return document.querySelector(s); }
+  function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; setTimeout(function(){t.style.display="none";},2200); }
+  function money(n){ return A.money(n); }
+
+  function renderOrders() {
+    var el = document.getElementById("tab-orders");
+    if (!orders.length) { el.innerHTML = '<div class="card muted">مفيش طلبات لسه. اطلب من المتجر وأول ما تبعت الطلب هيظهر هنا مع حالته لحظة بلحظة.</div>'; return; }
+    el.innerHTML = orders.map(function (o) {
+      var s = ST[o.status] || ST.new;
+      var items = (o.items || []).map(function (i) { return i.qty + "× " + i.name; }).join(" · ");
+      return '<div class="ord"><div class="ord__h"><b>' + o.id + '</b><span class="st" style="background:' + s.c + '">' + s.t + '</span></div>' +
+        '<div class="muted">' + (o.storeName || "") + " · " + new Date(o.createdAt).toLocaleString("ar-EG") + '</div>' +
+        '<div style="font-size:13.5px;margin-top:6px">' + items + '</div>' +
+        '<div style="font-weight:800;margin-top:6px">الإجمالي ' + money(o.total) + ' <span class="muted">(توصيل ' + money(o.delivery) + ')</span></div>' +
+        '<div class="acts"><button class="primary" data-re="' + o.id + '">إعادة الطلب</button></div></div>';
+    }).join("");
+    el.querySelectorAll("[data-re]").forEach(function (b) {
+      b.addEventListener("click", function () { reorder(b.getAttribute("data-re")); });
+    });
+  }
+
+  function reorder(id) {
+    var o = orders.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    var lines = (o.items || []).map(function (i, n) {
+      return { key: "re" + n, name: i.name, price: i.price, qty: i.qty };
+    });
+    localStorage.setItem("fs_cart", JSON.stringify({ storeId: o.storeId, lines: lines }));
+    location.href = "./#/cart";
+  }
+
+  function renderMe() {
+    var el = document.getElementById("tab-me");
+    var addrs = (profile.addresses || []).map(function (a, i) {
+      return '<div class="addr"><div><b style="font-size:13.5px">' + a.text + '</b>' + (a.default ? ' <span class="muted">(افتراضي)</span>' : '') + '</div>' +
+        '<div style="display:flex;gap:6px"><button data-def="' + i + '" style="border:1px solid #E4D9C8;background:#fff;border-radius:9px;padding:6px 9px;font:700 12px/1 inherit;cursor:pointer">افتراضي</button>' +
+        '<button data-del="' + i + '" style="border:1px solid #E4D9C8;background:#fff;border-radius:9px;padding:6px 9px;font:700 12px/1 inherit;cursor:pointer">حذف</button></div></div>';
+    }).join("") || '<div class="muted">مفيش عناوين محفوظة</div>';
+    el.innerHTML = '<div class="card"><div class="fld"><label>الاسم</label><input id="m-name" value="' + (profile.name || "") + '"></div>' +
+      '<div class="fld"><label>رقم الموبايل</label><input id="m-phone" dir="ltr" inputmode="tel" value="' + (profile.phone || "") + '"></div>' +
+      '<button class="save" id="saveMe">حفظ البيانات</button></div>' +
+      '<div class="card"><b>عناويني</b><div style="margin-top:8px">' + addrs + '</div>' +
+      '<div class="fld" style="margin-top:12px"><label>عنوان جديد</label><textarea id="m-newaddr" rows="2" placeholder="الشارع، علامة مميزة، الدور"></textarea></div>' +
+      '<div style="display:flex;gap:8px"><button class="save" id="addAddr">أضف العنوان</button>' +
+      '<button id="gpsAddr" style="border:1px solid #E4D9C8;background:#fff;border-radius:13px;padding:13px;font:700 14px/1 inherit;cursor:pointer;white-space:nowrap">📍 من موقعي</button></div>' +
+      '<div class="muted" style="margin-top:6px">الموقع اختياري — بتقدر تكتب العنوان بإيدك عادي.</div></div>';
+
+    document.getElementById("saveMe").addEventListener("click", function () {
+      profile.name = document.getElementById("m-name").value.trim();
+      profile.phone = document.getElementById("m-phone").value.trim();
+      if (!/^01[0-9]{9}$/.test(profile.phone)) return toast("رقم مصري من ١١ رقم");
+      saveProfile();
+    });
+    document.getElementById("addAddr").addEventListener("click", function () {
+      var t = document.getElementById("m-newaddr").value.trim();
+      if (t.length < 8) return toast("اكتب عنوان واضح");
+      profile.addresses = profile.addresses || [];
+      profile.addresses.push({ text: t, default: profile.addresses.length === 0 });
+      saveProfile();
+    });
+    document.getElementById("gpsAddr").addEventListener("click", function () {
+      if (!navigator.geolocation) return toast("جهازك مش بيدعم تحديد الموقع");
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var t = "موقعي: " + pos.coords.latitude.toFixed(5) + ", " + pos.coords.longitude.toFixed(5);
+        profile.addresses = profile.addresses || [];
+        profile.addresses.push({ text: t, default: profile.addresses.length === 0, lat: pos.coords.latitude, lng: pos.coords.longitude });
+        saveProfile();
+      }, function () { toast("مش قادر أجيب الموقع — اكتب العنوان بإيدك"); }, { enableHighAccuracy: true, timeout: 8000 });
+    });
+    el.querySelectorAll("[data-del]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        profile.addresses.splice(+b.getAttribute("data-del"), 1); saveProfile();
+      });
+    });
+    el.querySelectorAll("[data-def]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-def");
+        profile.addresses.forEach(function (a, n) { a.default = n === i; }); saveProfile();
+      });
+    });
+  }
+
+  function renderSettings() {
+    document.getElementById("tab-settings").innerHTML =
+      '<div class="card"><b>الحساب</b><div class="muted" style="margin-top:6px">الإيميل: ' + ((window.WASALHA.auth().currentUser || {}).email || "") + '</div>' +
+      '<div class="acts"><button class="primary" id="resetPass">تغيير كلمة السر (باللينك)</button></div></div>';
+    document.getElementById("resetPass").addEventListener("click", function () {
+      var a = A.auth();
+      a.sendPasswordResetEmail(a.currentUser.email, { url: location.origin + "/wasalha/account.html" })
+        .then(function () { toast("بعتنالك لينك تغيير كلمة السر"); })
+        .catch(function () { toast("مش قادر أبعت اللينك دلوقتي"); });
+    });
+  }
+
+  function saveProfile() {
+    var a = A.auth();
+    db.collection("wasalha").doc("users").collection("list").doc(uid)
+      .set({ name: profile.name, phone: profile.phone, addresses: profile.addresses }, { merge: true })
+      .then(function () { toast("اتحفظ"); renderMe(); })
+      .catch(function () { toast("مش قادر أحفظ — جرب تاني"); });
+  }
+
+  A.loadFirebase(function (ready) {
+    if (!ready) return;
+    var auth = A.auth();
+    db = window.firebase.firestore();
+    auth.onAuthStateChanged(function (u) {
+      if (!u) { location.href = "auth.html?next=" + encodeURIComponent("account.html"); return; }
+      uid = u.uid;
+      document.getElementById("who").textContent = "حسابي";
+      document.getElementById("whoSub").textContent = u.email || "";
+      // الملف الشخصي
+      db.collection("wasalha").doc("users").collection("list").doc(uid).get().then(function (d) {
+        if (d.exists) { profile = Object.assign(profile, d.data()); }
+        renderMe();
+      }).catch(function () { renderMe(); });
+      // الطلبات — لحظي
+      db.collection("wasalha").doc("orders").collection("list")
+        .where("customerUid", "==", uid).limit(100)
+        .onSnapshot(function (snap) {
+          var a = []; snap.forEach(function (d) { a.push(Object.assign({ id: d.id }, d.data())); });
+          a.sort(function (x, y) { return String(y.createdAt || "").localeCompare(String(x.createdAt || "")); });
+          orders = a; renderOrders();
+        }, function () { renderOrders(); });
+      renderSettings();
+    });
+  });
+
+  document.getElementById("logout").addEventListener("click", function () {
+    A.auth().signOut().then(function () { location.href = "./"; });
+  });
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("on"); });
+      t.classList.add("on");
+      var k = t.getAttribute("data-tab");
+      ["orders", "me", "settings"].forEach(function (n) {
+        document.getElementById("tab-" + n).style.display = (n === k ? "block" : "none");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -430,7 +430,7 @@
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'بيتسجل...';
     fetchOwnerUid(s.id).then(function (uid) {
       order.shopUid = uid || '';
-      return Promise.all([firestoreWrite(order), postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no)]);
+      return Promise.all([firestoreWrite(order), createTrack(order), postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no)]);
     }).then(function () {
       cart = { storeId: null, lines: [] }; saveCart();
       location.hash = '#/done/' + no;
@@ -465,6 +465,21 @@
     var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
       '/databases/(default)/documents/wasalha/orders/list?documentId=' + encodeURIComponent(order.id) +
       '&key=' + FS.key;
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
+  // مستند التتبع العام للعميل (بدون بيانات شخصية) — wasalha/track/list/{no}
+  function createTrack(o) {
+    var at = new Date().toISOString();
+    var fields = {
+      id: fsVal(o.id), storeId: fsVal(o.storeId), storeName: fsVal(o.storeName),
+      status: fsVal('new'), statusAt: fsVal(at), updatedAt: fsVal(at),
+      total: fsVal(Number(o.total) || 0),
+      custName: fsVal(String((o.customer && o.customer.name) || '').split(' ')[0])
+    };
+    var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
+      '/databases/(default)/documents/wasalha/track/list?documentId=' + encodeURIComponent(o.id) + '&key=' + FS.key;
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
       .then(function (r) { return r.ok; }).catch(function () { return false; });
   }
@@ -509,6 +524,7 @@
         '<pre style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;color:var(--ink-2);margin:0">' + esc(o.text) + '</pre>' +
       '</div></div>' +
       '<div class="pad" style="margin-top:12px;display:grid;gap:8px">' + wa + call +
+        '<a class="btn btn--block" style="background:#C2410C;color:#fff" href="track.html?code=' + encodeURIComponent(o.id || o.no) + '">تابع طلبك لحظة بلحظة</a>' +
         '<button class="btn btn--ghost btn--block" id="copy">انسخ الطلب</button>' +
         '<a class="btn btn--ghost btn--block" href="#/">رجوع للمحلات</a></div>' + footer();
     $('#copy').addEventListener('click', function () {
@@ -521,7 +537,8 @@
     var hist = load('orders', []);
     var rows = hist.length ? hist.map(function (o) {
       return '<div class="line"><div class="line__b"><div class="line__n">' + esc(o.storeName) + '</div>' +
-        '<div class="line__v" dir="ltr">' + esc(o.no) + ' · ' + new Date(o.at).toLocaleString('ar-EG') + '</div></div>' +
+        '<div class="line__v" dir="ltr">' + esc(o.no) + ' · ' + new Date(o.at).toLocaleString('ar-EG') + '</div>' +
+        '<a href="track.html?code=' + encodeURIComponent(o.no) + '" style="font-size:12.5px;color:#C2410C;font-weight:700;text-decoration:none">تتبع الطلب ←</a></div>' +
         '<div class="line__p">' + money(o.total) + '</div></div>';
     }).join('') : '<p class="note">مفيش طلبات على الجهاز ده.</p>';
     app.innerHTML = '<a class="back" href="#/">→ الرئيسية</a><div class="pad"><h1 style="font-size:20px;margin:6px 0 12px">طلباتي</h1>' +
@@ -593,6 +610,7 @@
         '<div><h3>وصلها</h3>' +
           '<a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a>' +
           '<a href="pricing.html">قائمة الأسعار</a><a href="download.html">تحميل التطبيق</a>' +
+          '<a href="track.html">تتبع طلبك</a>' +
           '<a href="account.html">حسابي</a><a href="merchant.html">سجّل محلك</a></div>' +
       '</div><div class="foot2__bar">© وصلها — طلبات كفر الزيات · الدفع كاش عند الاستلام</div></div>';
   }

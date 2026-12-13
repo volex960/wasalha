@@ -308,6 +308,30 @@
   }
 
   /* ---------- خريطة مدمجة (Leaflet + OpenStreetMap، من غير أي مفتاح) ---------- */
+  /* ---------- تعديلات الأدمن (منيو/أسعار/إيقاف) من Firestore فوق الكتالوج المدمج ---------- */
+  function applyCatalogOverrides() {
+    var list = window.WASALHA_STORES || [];
+    if (!list.length) return Promise.resolve(false);
+    var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
+      '/databases/(default)/documents/wasalha/catalog/stores?key=' + FS.key + '&pageSize=300';
+    return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.documents) return false;
+      var map = {};
+      d.documents.forEach(function (doc) {
+        var id = doc.name.split('/').pop(), f = doc.fields || {}, o = {};
+        if (f.hidden && f.hidden.booleanValue) o.hidden = true;
+        if (f.name && f.name.stringValue) o.name = f.name.stringValue;
+        if (f.phonesJson && f.phonesJson.stringValue) { try { o.phones = JSON.parse(f.phonesJson.stringValue); } catch (e) {} }
+        if (f.menuJson && f.menuJson.stringValue) { try { o.menu = JSON.parse(f.menuJson.stringValue); } catch (e) {} }
+        if (f.priceNote && f.priceNote.stringValue) o.menuNote = f.priceNote.stringValue;
+        map[id] = o;
+      });
+      list.forEach(function (s) { var o = map[s.id]; if (o) { for (var k in o) s[k] = o[k]; } });
+      window.WASALHA_STORES = list.filter(function (s) { return !s.hidden; });
+      return true;
+    }).catch(function () { return false; });
+  }
+
   function coordsOf(s) {
     if (s.lat && s.lng) return [Number(s.lat), Number(s.lng)];
     var m = String(s.maps || '').match(/query=(-?\d+\.\d+),(-?\d+\.\d+)/);
@@ -741,6 +765,8 @@
 
   window.addEventListener('hashchange', render);
   render();
+  // تعديلات الأدمن (منيو/أسعار/إيقاف) بتتجاب بعد أول رسم وبتعيد الرسم
+  applyCatalogOverrides().then(function (changed) { if (changed) render(); });
 })();
 
 

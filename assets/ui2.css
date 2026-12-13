@@ -135,3 +135,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-
   .hd__acc{display:inline-flex}
   .hero{padding:32px 16px 6px}
 }
+
+/* كروت المحلات — أولوية أعلى من ستايل الصفحة القديم */
+a.store{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit}
+a.store .store__ph{width:100%;aspect-ratio:16/9;display:grid;place-items:center;font-size:44px}
+a.store .store__ph img{width:100%;height:100%;object-fit:cover}
+a.store .store__body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-width:0}

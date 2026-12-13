@@ -254,6 +254,9 @@
     }
     Array.prototype.forEach.call(host.querySelectorAll('[data-ok]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-ok'), 'approved'); }); });
     Array.prototype.forEach.call(host.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-no'), 'rejected'); }); });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-info]'), function (b) {
+      b.addEventListener('click', function () { openInfoEditor(b.getAttribute('data-info'), host); });
+    });
     Array.prototype.forEach.call(host.querySelectorAll('[data-edit]'), function (b) {
       b.addEventListener('click', function () { openMenuEditor(b.getAttribute('data-edit'), host); });
     });
@@ -283,6 +286,7 @@
         '<td>' + count + '</td>' +
         '<td><span class="pill ' + (hidden ? 'bad' : 'ok') + '">' + (hidden ? 'موقوف' : 'ظاهر') + '</span></td>' +
         '<td style="white-space:nowrap">' +
+        '<button class="btn" data-info="' + esc(st.id) + '">بيانات المحل</button> ' +
         '<button class="btn" data-edit="' + esc(st.id) + '">تعديل المنيو</button> ' +
         '<button class="btn" data-hide="' + esc(st.id) + '">' + (hidden ? 'تشغيل' : 'إيقاف') + '</button></td></tr>';
     }).join('');
@@ -310,6 +314,40 @@
       groups[sec].push({ n: name, p: isNaN(price) ? null : price });
     });
     return order.map(function (s) { return { s: s, items: groups[s] }; });
+  }
+
+  function openInfoEditor(storeId, host) {
+    var st = (window.WASALHA_STORES || []).filter(function (x) { return x.id === storeId; })[0];
+    if (!st) return;
+    var ov = catalogOv[storeId] || {};
+    var name = ov.name || st.name || '';
+    var phones = ov.phonesJson ? JSON.parse(ov.phonesJson) : (st.phones || []);
+    var addr = ov.address || st.address || '';
+    var photo = ov.photo || st.photo || '';
+    var hours = ov.hoursText || st.hoursText || '';
+    host.innerHTML = '<div class="card" style="padding:16px">' +
+      '<h3 style="margin:0 0 10px">بيانات ' + esc(st.name) + '</h3>' +
+      '<div class="fld"><label>اسم المحل</label><input id="i-name" value="' + esc(name) + '"></div>' +
+      '<div class="fld"><label>التليفونات (بفاصلة)</label><input id="i-phones" dir="ltr" value="' + esc(phones.join(',')) + '"></div>' +
+      '<div class="fld"><label>العنوان</label><input id="i-addr" value="' + esc(addr) + '"></div>' +
+      '<div class="fld"><label>المواعيد</label><input id="i-hours" value="' + esc(hours) + '"></div>' +
+      '<div class="fld"><label>رابط الصورة</label><input id="i-photo" dir="ltr" value="' + esc(photo) + '"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="btn btn--primary" id="saveInfo">حفظ</button>' +
+      '<button class="btn" id="backInfo">رجوع</button></div></div>';
+    document.getElementById('backInfo').addEventListener('click', function () { renderAll(); });
+    document.getElementById('saveInfo').addEventListener('click', function () {
+      var ph = document.getElementById('i-phones').value.split(/[,\s]+/).filter(Boolean);
+      db.collection('wasalha').doc('catalog').collection('stores').doc(storeId).set({
+        name: document.getElementById('i-name').value.trim(),
+        phonesJson: JSON.stringify(ph),
+        address: document.getElementById('i-addr').value.trim(),
+        hoursText: document.getElementById('i-hours').value.trim(),
+        photo: document.getElementById('i-photo').value.trim(),
+        updatedAt: new Date().toISOString()
+      }, { merge: true }).then(function () { toast('اتحفظت البيانات'); loadAll(); })
+        .catch(function (e) { toast('مش قادر: ' + (e.code || '')); });
+    });
   }
 
   function openMenuEditor(storeId, host) {

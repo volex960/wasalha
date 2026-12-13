@@ -121,7 +121,21 @@
     };
   }
 
+  // ربط حساب المحل بمحل موجود في الكتالوج (بالاسم) عشان يستقبل طلباته
+  function matchCatalog(name) {
+    var all = w.WASALHA_STORES || [];
+    var n = String(name || "").trim();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].name.trim() === n) return all[i].id;
+    }
+    for (var j = 0; j < all.length; j++) {
+      if (n && (all[j].name.indexOf(n) > -1 || n.indexOf(all[j].name) > -1)) return all[j].id;
+    }
+    return null;
+  }
+
   w.WASALHA = {
+    matchCatalog: matchCatalog,
     CFG: CFG, FB: FB, DB: DB, STATUS: STATUS,
     money: money, uid: uid, periodSummary: periodSummary,
     loadFirebase: loadFirebase,

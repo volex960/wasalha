@@ -103,11 +103,12 @@
     var auth = A.auth();
     auth.onAuthStateChanged(function (u) {
       if (!u || u.uid !== ADMIN_UID) {
-        gateBtn.disabled = true; codeInp.disabled = true;
-        deny('مش مسموح — لازم تدخل بحساب الأدمن');
+        me = null;
+        deny('ادخل بإيميل الأدمن وكلمة السر بالأعلى');
         return;
       }
-      me = u; gateBtn.disabled = false; codeInp.disabled = false;
+      me = u;
+      gateMsg.hidden = true;
       if (sessionStorage.getItem('wasalha_admin') === '1') unlock();
     });
   });

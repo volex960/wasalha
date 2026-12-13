@@ -4,10 +4,10 @@
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FAF6EE",
-  "theme_color": "#12433B",
+  "theme_color": "#C2410C",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    { "src": "assets/logo-appicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "assets/brand/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
   ]
 }

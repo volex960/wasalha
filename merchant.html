@@ -108,7 +108,7 @@
 
 <script src="assets/config.js?v=2"></script>
 <script src="assets/catalog.js?v=1"></script>
-<script src="assets/store-lib.js?v=2"></script>
+<script src="assets/store-lib.js?v=3"></script>
 <script>
 (function () {
   var A = window.WASALHA, DB = A.DB, auth = null;
@@ -172,7 +172,7 @@
   A.loadFirebase(function (ready) {
     if (!ready) { err("تعذر تحميل خدمة الحسابات. اتأكد من النت وجرب تاني."); return; }
     auth = A.auth();
-    auth.onAuthStateChanged(function (u) { if (u) afterLogin(u); });
+    auth.onAuthStateChanged(function (u) { if (u) { A.sync(function () { afterLogin(u); }); } });
 
     $("signupForm").addEventListener("submit", function (ev) {
       ev.preventDefault(); clearMsg();

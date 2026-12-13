@@ -76,6 +76,7 @@
   <section id="tab-money" style="display:none"></section>
 </div>
 <div class="bell" id="bell">🔔 فيه طلب جديد — اضغط تشوفه</div>
+<section id="ntfyBox" style="max-width:900px;margin:0 auto;padding:0 12px"></section>
 
 <script src="assets/config.js?v=6"></script>
 <script src="assets/catalog.js?v=5"></script>
@@ -322,6 +323,28 @@
     DB.addOrder(o); beep(); renderOrders(); renderMoney();
     toast("طلب جديد " + o.id + " · " + A.money(o.total));
   }
+  // قناة إشعارات المحل: بتشتغل والموبايل مقفول من تطبيق ntfy
+  function showPushBox(uid) {
+    var box = document.getElementById("ntfyBox");
+    if (!box) return;
+    var topic = "wasalha-kz-o-" + String(uid || "").toLowerCase();
+    box.innerHTML = '<div class="card" style="margin:12px 0">' +
+      '<div style="font-weight:800;font-size:15px;margin-bottom:6px">إشعارات الموبايل (والموبايل مقفول)</div>' +
+      '<p class="muted" style="font-size:13px;margin:0 0 8px">نزّل تطبيق <b>ntfy</b> من جوجل بلاي، واشترك في القناة اللي تحت. هتلاقي تنبيه على الموبايل مع كل طلب جديد حتى لو الشاشة مقفولة.</p>' +
+      '<div style="font:700 13px/1.7 monospace;direction:ltr;text-align:left;background:#FFF7EC;border:1px dashed #E4D9C8;border-radius:10px;padding:8px 10px;word-break:break-all">' + topic + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="tb__btn" id="copyTopic" type="button">انسخ اسم القناة</button>' +
+      '<a class="tb__btn" href="https://ntfy.sh/' + topic + '" target="_blank" rel="noopener">افتح القناة</a>' +
+      '</div></div>';
+    var b = document.getElementById("copyTopic");
+    if (b) b.addEventListener("click", function () {
+      try {
+        if (navigator.clipboard) navigator.clipboard.writeText(topic);
+        toast("اتنسخ اسم القناة");
+      } catch (e) { toast("انسخه بإيدك من فوق"); }
+    });
+  }
+
   // بيسجل صاحب المحل لمحله في مستند عام، عشان طلبات العملاء توصل له ولقناته
   function claimOwner(catalogId, uid) {
     try {
@@ -382,6 +405,7 @@
         document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;
         if (window.WNotify) window.WNotify.init({ role: "merchant", uid: storeId });
         claimOwner(orderKey, storeId);
+        showPushBox(storeId);
         renderAll();
       });
     });

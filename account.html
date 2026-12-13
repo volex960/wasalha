@@ -175,6 +175,17 @@
       // الملف الشخصي
       db.collection("wasalha").doc("users").collection("list").doc(uid).get().then(function (d) {
         if (d.exists) { profile = Object.assign(profile, d.data()); }
+        // لو الحفظ في السحابة اترفض وقت التسجيل، نحاول تاني من الملف المحفوظ محليًا
+        var pend = null;
+        try { pend = JSON.parse(localStorage.getItem("wasalha_pending_profile") || "null"); } catch (e) {}
+        if (pend && (pend.name || pend.phone) && (!profile.name || !profile.phone)) {
+          profile.name = profile.name || pend.name;
+          profile.phone = profile.phone || pend.phone;
+          db.collection("wasalha").doc("users").collection("list").doc(uid)
+            .set({ name: profile.name, phone: profile.phone, addresses: profile.addresses || [] }, { merge: true })
+            .then(function () { try { localStorage.removeItem("wasalha_pending_profile"); } catch (e) {} })
+            .catch(function () {});
+        }
         renderMe();
       }).catch(function () { renderMe(); });
       // الطلبات — لحظي

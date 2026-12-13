@@ -312,10 +312,32 @@
     save('last', order);
 
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'بيتسجل...';
-    postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no).then(function () {
+    Promise.all([firestoreWrite(order), postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no)]).then(function () {
       cart = { storeId: null, lines: [] }; saveCart();
       location.hash = '#/done/' + no;
     });
+  }
+
+
+  /* ---------- كتابة الطلب في Firestore تحت /wasalha/orders ---------- */
+  var FS = { key: 'AIzaSyDIVZ14AOaeOTT2jDZb6IVBKANl73OayPw', project: 'kzmed-directory' };
+  function fsVal(v) {
+    if (typeof v === 'number') return { doubleValue: v };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(fsVal) } };
+    if (v && typeof v === 'object') {
+      var f = {}; Object.keys(v).forEach(function (k) { f[k] = fsVal(v[k]); }); return { mapValue: { fields: f } };
+    }
+    return { stringValue: String(v == null ? '' : v) };
+  }
+  function firestoreWrite(order) {
+    var fields = {};
+    Object.keys(order).forEach(function (k) { fields[k] = fsVal(order[k]); });
+    var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
+      '/databases/(default)/documents/wasalha/orders/list?documentId=' + encodeURIComponent(order.id) +
+      '&key=' + FS.key;
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
   }
 
   // سعر المشوار: من ملف الإعداد (سعر المحل أو المنطقة أو الافتراضي)

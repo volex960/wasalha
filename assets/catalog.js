@@ -3434,5 +3434,121 @@ window.WASALHA_STORES = [
    "from": "09:00",
    "to": "23:00"
   }
+ },
+ {
+  "id": "shorouk",
+  "name": "سوبر ماركت شروق",
+  "cat": "markets",
+  "emoji": "🛒",
+  "tint": "a",
+  "desc": "بقالة وسوبر ماركت",
+  "address": "كفر الزيات",
+  "phones": [
+   "0402544407"
+  ],
+  "hoursText": "يوميًا 8 صباحًا – 12 منتصف الليل",
+  "rating": 4.0,
+  "ratingCount": 6,
+  "menu": [],
+  "menuNote": "المنيو بيتحدث — اطلب اللي تحبه واكتبه",
+  "whatsapp": null,
+  "maps": "https://www.google.com/maps/search/?api=1&query=%D8%B3%D9%88%D8%A8%D8%B1%20%D9%85%D8%A7%D8%B1%D9%83%D8%AA%20%D8%B4%D8%B1%D9%88%D9%82%20%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA",
+  "hours": {
+   "from": "09:00",
+   "to": "23:00"
+  }
+ },
+ {
+  "id": "hekaya",
+  "name": "حكاية",
+  "cat": "retail",
+  "emoji": "👟",
+  "tint": "b",
+  "desc": "أحذية وشنط",
+  "address": "كفر الزيات",
+  "phones": [
+   "01221982846"
+  ],
+  "hoursText": "يوميًا 10 صباحًا – 10 مساءً",
+  "rating": 4.0,
+  "ratingCount": 5,
+  "menu": [],
+  "menuNote": "الأسعار بتتحدث — اسأل عن المقاس والسعر",
+  "whatsapp": null,
+  "maps": "https://www.google.com/maps/search/?api=1&query=%D8%AD%D9%83%D8%A7%D9%8A%D8%A9%20%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA",
+  "hours": {
+   "from": "09:00",
+   "to": "23:00"
+  }
+ },
+ {
+  "id": "elwadi-agri",
+  "name": "الوادي للتنمية الزراعية",
+  "cat": "produce",
+  "emoji": "🌾",
+  "tint": "c",
+  "desc": "مستلزمات زراعية وتقاوي",
+  "address": "كفر الزيات",
+  "phones": [
+   "0402542604",
+   "0402546104"
+  ],
+  "hoursText": "السبت–الخميس 8 صباحًا – 6 مساءً",
+  "rating": 4.0,
+  "ratingCount": 4,
+  "menu": [],
+  "menuNote": "الأسعار بتتحدث — اطلب اللي محتاجه",
+  "whatsapp": null,
+  "maps": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D9%88%D8%A7%D8%AF%D9%8A%20%D9%84%D9%84%D8%AA%D9%86%D9%85%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D9%8A%D8%A9%20%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA",
+  "hours": {
+   "from": "09:00",
+   "to": "23:00"
+  }
+ },
+ {
+  "id": "halwany-syria",
+  "name": "حلواني سوريا",
+  "cat": "sweets",
+  "emoji": "🍰",
+  "tint": "a",
+  "desc": "حلويات شرقية وغربية",
+  "address": "كفر الزيات",
+  "phones": [
+   "01006612429"
+  ],
+  "hoursText": "يوميًا 9 صباحًا – 12 منتصف الليل",
+  "rating": 4.2,
+  "ratingCount": 9,
+  "menu": [],
+  "menuNote": "الأسعار بتتحدث — اطلب اللي تحبه",
+  "whatsapp": null,
+  "maps": "https://www.google.com/maps/search/?api=1&query=%D8%AD%D9%84%D9%88%D8%A7%D9%86%D9%8A%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7%20%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA",
+  "hours": {
+   "from": "09:00",
+   "to": "23:00"
+  }
+ },
+ {
+  "id": "gazara-reda",
+  "name": "جزارة الرضا",
+  "cat": "butcher",
+  "emoji": "🥩",
+  "tint": "b",
+  "desc": "لحوم طازجة",
+  "address": "كفر الزيات",
+  "phones": [
+   "0402551250"
+  ],
+  "hoursText": "يوميًا 7 صباحًا – 9 مساءً",
+  "rating": 4.0,
+  "ratingCount": 7,
+  "menu": [],
+  "menuNote": "الأسعار بتتحدث يوميًا — اطلب اللي محتاجه",
+  "whatsapp": null,
+  "maps": "https://www.google.com/maps/search/?api=1&query=%D8%AC%D8%B2%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B6%D8%A7%20%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA",
+  "hours": {
+   "from": "09:00",
+   "to": "23:00"
+  }
  }
 ];

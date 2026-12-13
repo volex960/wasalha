@@ -66,7 +66,13 @@
     jobs.push(ref("merchants", "list").get().then(function (snap) {
       snap.forEach(function (d) { cache.stores[d.id] = d.data(); });
     }).catch(function () {}));
-    jobs.push(ref("orders", "list").orderBy("createdAt", "desc").limit(300).get().then(function (snap) {
+    var ADMIN = ((CFG.admin || {}).uid) || "";
+    var uNow = auth && auth.currentUser;
+    var merchantQuery = (uNow && uNow.uid !== ADMIN);
+    var oq = merchantQuery
+      ? ref("orders", "list").where("shopUid", "==", uNow.uid).orderBy("createdAt", "desc").limit(300)
+      : ref("orders", "list").orderBy("createdAt", "desc").limit(300);
+    jobs.push(oq.get().then(function (snap) {
       var a = []; snap.forEach(function (d) { a.push(Object.assign({ id: d.id }, d.data())); });
       cache.orders = a;
     }).catch(function () { /* القواعد بتمنع القائمة الكاملة للمحل — بنكمل */ }));
@@ -80,7 +86,8 @@
       if (cb) cb(true);
       notify();
       // لحظي
-      ref("orders", "list").orderBy("createdAt", "desc").limit(50)
+      (merchantQuery ? ref("orders", "list").where("shopUid", "==", (auth.currentUser || {}).uid).orderBy("createdAt", "desc").limit(50)
+                     : ref("orders", "list").orderBy("createdAt", "desc").limit(50))
         .onSnapshot(function (snap) {
           var changed = false;
           snap.docChanges().forEach(function (ch) {

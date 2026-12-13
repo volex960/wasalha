@@ -8,6 +8,6 @@
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "assets/logo-appicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

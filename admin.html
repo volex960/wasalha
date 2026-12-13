@@ -44,7 +44,7 @@
   function unlock(){ gate.style.display='none'; }
   if(sessionStorage.getItem('wasalha_admin')==='1'){ unlock(); return; }
   // لازم يكون داخل بالحساب الصح + الكود
-  var s=document.createElement('script'); s.src='assets/store-lib.js?v=7';
+  var s=document.createElement('script'); s.src='assets/store-lib.js?v=8';
   s.onload=function(){
     window.WASALHA.loadFirebase(function(ok){
       if(!ok){ deny('تعذر تحميل خدمة الحسابات'); return; }
@@ -258,7 +258,7 @@
   </div>
 </div>
 <script src="assets/config.js?v=2"></script>
-<script src="assets/store-lib.js?v=7"></script>
+<script src="assets/store-lib.js?v=8"></script>
 <script>
 (function(){
   var A=window.WASALHA, DB=A.DB, CFG=A.CFG, ST=A.STATUS;

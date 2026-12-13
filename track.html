@@ -205,9 +205,25 @@ h1{font-size:19px;margin:0 0 4px}
       document.getElementById("locLine").textContent = "";
     }
 
+    var eta = etaText(t);
     var tb = document.getElementById("totalBox");
     tb.innerHTML = (t.total != null ? '<div class="sum"><span>إجمالي الطلب (كاش عند الاستلام)</span><b>' + money(t.total) + '</b></div>' : "") +
+      (eta ? '<div class="sum"><span>المندوب على بعد</span><b>' + eta + '</b></div>' : "") +
       '<div class="sum"><span>آخر تحديث</span><span>' + (t.statusAt ? ago(t.statusAt) : "—") + '</span></div>';
+  }
+
+  // المسافة والوقت المتوقع: من موقع المندوب لموقع العميل (لو العميل حدد موقعه)
+  function etaText(t) {
+    var dLat = Number(t.custLat || 0), dLng = Number(t.custLng || 0);
+    if (!t.lat || !t.lng || !dLat || !dLng) return "";
+    var R = 6371, toRad = Math.PI / 180;
+    var d1 = Number(t.lat) * toRad, d2 = dLat * toRad;
+    var dphi = (dLat - Number(t.lat)) * toRad, dl = (dLng - Number(t.lng)) * toRad;
+    var a = Math.sin(dphi / 2) * Math.sin(dphi / 2) + Math.cos(d1) * Math.cos(d2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    var km = 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    if (!isFinite(km) || km <= 0) return "";
+    var mins = Math.max(1, Math.round((km / 18) * 60) + 2);
+    return km.toFixed(1) + " كم · حوالي " + mins + " دقيقة";
   }
 
   function load(code) {

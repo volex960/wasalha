@@ -117,10 +117,22 @@
     if (!em || !pw) { deny('اكتب إيميل الأدمن وكلمة السر'); return; }
     gateBtn.disabled = true;
     A.auth().signInWithEmailAndPassword(em, pw)
-      .then(function () { gateBtn.disabled = false; deny2('اتأكد من الكود'); })
+      .then(function () {
+        gateBtn.disabled = false;
+        var u = A.auth().currentUser;
+        if (u && u.uid === ADMIN_UID && (codeInp.value || '').trim() === CODE) {
+          me = u; sessionStorage.setItem('wasalha_admin', '1'); unlock();
+        } else if (u && u.uid !== ADMIN_UID) {
+          deny('الحساب ده مش حساب الأدمن');
+          A.auth().signOut();
+        } else {
+          deny2('الإيميل وكلمة السر تمام — اكتب كود الأدمن ودوس دخول');
+        }
+      })
       .catch(function (e) { gateBtn.disabled = false; deny('مش قادر أدخل: ' + (e.code || '')); });
   }
   function deny2(m) { gateMsg.textContent = m; gateMsg.hidden = false; }
+  codeInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') gateBtn.click(); });
   gateBtn.addEventListener('click', function () {
     if (!me || me.uid !== ADMIN_UID) { signIn(); return; }
     if (codeInp.value && codeInp.value === CODE) { sessionStorage.setItem('wasalha_admin', '1'); unlock(); }

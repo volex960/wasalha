@@ -71,6 +71,7 @@
 </style>
 
 <script src="assets/config.js?v=6"></script>
+<script src="assets/catalog.js?v=5"></script>
 <script src="assets/store-lib.js?v=10"></script>
 <script src="assets/notify.js?v=1"></script>
 <script>
@@ -79,7 +80,7 @@
   var ADMIN_UID = (CFG.admin || {}).uid || '', CODE = (CFG.admin || {}).code || '';
   var COMM = Number(CFG.commission_percent || 0);
   var db = null, me = null;
-  var orders = [], merchants = [], users = null, usersErr = false;
+  var orders = [], merchants = [], users = null, usersErr = false, catalogOv = {};
   var statusFilter = 'all';
 
   function $(s) { return document.querySelector(s); }
@@ -154,6 +155,9 @@
       renderAll();
     }).catch(function (e) { toast('مش قادر أقرأ الطلبات: ' + (e.code || '')); renderAll(); });
 
+    db.collection('wasalha').doc('catalog').collection('stores').get().then(function (s) {
+      catalogOv = {}; s.forEach(function (d) { catalogOv[d.id] = d.data() || {}; }); renderAll();
+    }).catch(function () { catalogOv = {}; });
     db.collection('wasalha').doc('merchants').collection('list').get().then(function (s) {
       merchants = snapList(s); renderAll();
     }).catch(function () { merchants = []; renderAll(); });
@@ -239,7 +243,7 @@
           (st !== 'rejected' ? '<button class="btn" data-no="' + esc(m.id) + '">رفض</button>' : '') +
         '</td></tr>';
     }).join('');
-    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>الموبايل</th><th>الحالة</th><th class="mob-hide">التسجيل</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    host.innerHTML = '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>الموبايل</th><th>الحالة</th><th class="mob-hide">التسجيل</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + catalogSection();
     function set(id, status) {
       db.collection('wasalha').doc('merchants').collection('list').doc(id).set({ status: status, reviewedAt: new Date().toISOString() }, { merge: true })
         .then(function () { var m = merchants.filter(function (x) { return x.id === id; })[0]; if (m) m.status = status; toast('اتحفظ'); renderAll(); })
@@ -247,6 +251,88 @@
     }
     Array.prototype.forEach.call(host.querySelectorAll('[data-ok]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-ok'), 'approved'); }); });
     Array.prototype.forEach.call(host.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-no'), 'rejected'); }); });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-edit]'), function (b) {
+      b.addEventListener('click', function () { openMenuEditor(b.getAttribute('data-edit'), host); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-hide]'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-hide');
+        var cur = !!(catalogOv[id] || {}).hidden;
+        db.collection('wasalha').doc('catalog').collection('stores').doc(id).set({
+          hidden: !cur, updatedAt: new Date().toISOString()
+        }, { merge: true }).then(function () { toast(!cur ? 'اتوقف' : 'اتشغل'); loadAll(); })
+          .catch(function (e) { toast('مش قادر: ' + (e.code || '')); });
+      });
+    });
+  }
+
+  /* ---------- كتالوج المحلات: منيو وأسعار وإيقاف ---------- */
+  function catalogSection() {
+    var list = window.WASALHA_STORES || [];
+    if (!list.length) return '';
+    var rows = list.map(function (st) {
+      var ov = catalogOv[st.id] || {};
+      var menu = st.menu || [];
+      var count = menu.reduce(function (a, g) { return a + (g.items || []).length; }, 0);
+      var hidden = !!ov.hidden;
+      return '<tr><td><b>' + esc(st.name) + '</b><div class="muted" dir="ltr">' + esc(st.id) + '</div></td>' +
+        '<td>' + esc(st.cat || '') + '</td>' +
+        '<td>' + count + '</td>' +
+        '<td><span class="pill ' + (hidden ? 'bad' : 'ok') + '">' + (hidden ? 'موقوف' : 'ظاهر') + '</span></td>' +
+        '<td style="white-space:nowrap">' +
+        '<button class="btn" data-edit="' + esc(st.id) + '">تعديل المنيو</button> ' +
+        '<button class="btn" data-hide="' + esc(st.id) + '">' + (hidden ? 'تشغيل' : 'إيقاف') + '</button></td></tr>';
+    }).join('');
+    return '<h3 style="margin:22px 0 8px">كتالوج المحلات — منيو وأسعار وإيقاف</h3>' +
+      '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>النوع</th><th>أصناف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function menuToText(menu) {
+    var out = [];
+    (menu || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) { out.push((g.s || 'قائمة الطعام') + ' | ' + it.n + ' | ' + (it.p == null ? '' : it.p)); });
+    });
+    return out.join('\n');
+  }
+  function textToMenu(txt) {
+    var groups = {}, order = [];
+    String(txt || '').split('\n').forEach(function (line) {
+      if (!line.trim()) return;
+      var parts = line.split('|').map(function (x) { return x.trim(); });
+      var sec = parts[0] || 'قائمة الطعام';
+      var name = parts[1] || '';
+      if (!name) return;
+      var price = parts[2] === '' || parts[2] == null ? null : Number(String(parts[2]).replace(/[^0-9.]/g, ''));
+      if (!groups[sec]) { groups[sec] = []; order.push(sec); }
+      groups[sec].push({ n: name, p: isNaN(price) ? null : price });
+    });
+    return order.map(function (s) { return { s: s, items: groups[s] }; });
+  }
+
+  function openMenuEditor(storeId, host) {
+    var st = (window.WASALHA_STORES || []).filter(function (x) { return x.id === storeId; })[0];
+    if (!st) return;
+    var ov = catalogOv[storeId] || {};
+    var menu = ov.menuJson ? JSON.parse(ov.menuJson) : (st.menu || []);
+    host.innerHTML = '<div class="card" style="padding:16px">' +
+      '<h3 style="margin:0 0 6px">منيو ' + esc(st.name) + '</h3>' +
+      '<p class="muted" style="font-size:13px;margin:0 0 10px">كل سطر: القسم | اسم الصنف | السعر. سيب السعر فاضي لو مش معروف.</p>' +
+      '<textarea id="menuTxt" style="width:100%;min-height:320px;font:14px/1.7 monospace;direction:rtl;border:1px solid #E4D9C8;border-radius:10px;padding:10px"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="btn btn--primary" id="saveMenu">حفظ المنيو</button>' +
+      '<button class="btn" id="backMenu">رجوع</button></div></div>';
+    document.getElementById('menuTxt').value = menuToText(menu);
+    document.getElementById('backMenu').addEventListener('click', function () { renderAll(); });
+    document.getElementById('saveMenu').addEventListener('click', function () {
+      var menu2 = textToMenu(document.getElementById('menuTxt').value);
+      if (!menu2.length) { toast('المنيو فاضي'); return; }
+      db.collection('wasalha').doc('catalog').collection('stores').doc(storeId).set({
+        menuJson: JSON.stringify(menu2),
+        priceNote: 'الأسعار من المصدر — تتأكد مع المحل',
+        updatedAt: new Date().toISOString()
+      }, { merge: true }).then(function () { toast('اتحفظ المنيو'); loadAll(); })
+        .catch(function (e) { toast('مش قادر: ' + (e.code || '')); });
+    });
   }
 
   /* ---------- العملاء ---------- */

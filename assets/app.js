@@ -430,7 +430,14 @@
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'بيتسجل...';
     fetchOwnerUid(s.id).then(function (uid) {
       order.shopUid = uid || '';
-      return Promise.all([firestoreWrite(order), createTrack(order), postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no)]);
+      // في ntfy بنبعت تنبيه خفيف بس (من غير اسم/تليفون/عنوان العميل — القناة عامة)
+      var ping = { id: no, storeId: s.id, storeName: s.name, total: order.total, at: order.createdAt };
+      return Promise.all([
+        firestoreWrite(order),
+        createTrack(order),
+        postLog(CONFIG.logs.orders, JSON.stringify(ping), 'New order ' + no),
+        notifyNewOrder(order)
+      ]);
     }).then(function () {
       cart = { storeId: null, lines: [] }; saveCart();
       location.hash = '#/done/' + no;
@@ -482,6 +489,29 @@
       '/databases/(default)/documents/wasalha/track/list?documentId=' + encodeURIComponent(o.id) + '&key=' + FS.key;
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
       .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
+  /* ---------- إشعارات داخل الموقع (wasalha/notifications/list) ---------- */
+  function notifyDoc(n) {
+    n.createdAt = new Date().toISOString();
+    var fields = {};
+    Object.keys(n).forEach(function (k) { fields[k] = fsVal(n[k]); });
+    var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
+      '/databases/(default)/documents/wasalha/notifications/' + encodeURIComponent(n.audience) + '?key=' + FS.key;
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function notifyNewOrder(o) {
+    var admin = ((CONFIG.admin || {}).uid) || '';
+    var body = o.storeName + ' · ' + money(o.total) + ' · ' + ((o.customer && o.customer.name) || 'عميل');
+    var jobs = [];
+    if (o.shopUid) {
+      jobs.push(notifyDoc({ audience: 'm_' + o.shopUid, title: 'طلب جديد ' + o.no, body: body, kind: 'order', orderId: o.id, orderNo: o.no, storeName: o.storeName }));
+    }
+    if (admin) {
+      jobs.push(notifyDoc({ audience: 'admin', title: 'طلب جديد ' + o.no, body: body, kind: 'order', orderId: o.id, orderNo: o.no, storeName: o.storeName }));
+    }
+    return Promise.all(jobs);
   }
 
   // سعر المشوار: من ملف الإعداد (سعر المحل أو المنطقة أو الافتراضي)
@@ -576,6 +606,7 @@
         '\nالتليفون: ' + phone + '\nالمواعيد: ' + (hours || 'غير مذكورة') + (owner ? '\nالمسؤول: ' + owner : '') +
         '\nالتاريخ: ' + new Date().toLocaleString('ar-EG');
       var btn = $('#jsend'); btn.disabled = true; btn.textContent = 'بيبعت...';
+      notifyDoc({ audience: 'admin', title: 'طلب تسجيل محل جديد', body: name + ' · ' + catName(cat) + ' · ' + phone, kind: 'signup' });
       postLog(CONFIG.logs.signups, text, 'Store signup').then(function () {
         app.innerHTML = '<div class="done"><div class="done__ic">✓</div><h1>وصلنا طلبك</h1>' +
           '<p>هنراجع بيانات محلك ونكلمك على ' + esc(phone) + ' في أقرب وقت.</p>' +

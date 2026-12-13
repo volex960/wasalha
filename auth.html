@@ -102,7 +102,14 @@
     var db = window.firebase.firestore();
     return db.collection("wasalha").doc("users").collection("list").doc(u.uid).set(doc, { merge: true });
   }
-  function go(){ location.href = next; }
+  function go(){
+    var n = next || "account.html";
+    if (n.charAt(0) === "#") n = "index.html" + n;
+    location.href = n;
+  }
+  function savePending(name, phone){
+    try { localStorage.setItem("wasalha_pending_profile", JSON.stringify({ name: name||"", phone: phone||"" })); } catch (e) {}
+  }
 
   A.loadFirebase(function (ready) {
     if (!ready) { err("تعذر تحميل خدمة الحسابات. اتأكد من النت."); return; }
@@ -116,7 +123,9 @@
       if (!/^01[0-9]{9}$/.test(phone)) return err("رقم مصري من ١١ رقم يبدأ بـ 01.");
       $("signupBtn").disabled = true;
       auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
-        return saveUser(cred.user, name, phone).then(go);
+        return saveUser(cred.user, name, phone).catch(function () {
+          savePending(name, phone);
+        }).then(go);
       }).catch(function (e) { err(friendly(e)); }).then(function(){ $("signupBtn").disabled=false; });
     });
 
@@ -161,7 +170,9 @@
       var name=$("cname").value.trim(), phone=$("cphone").value.trim();
       if (name.length<3) return err("اكتب اسمك.");
       if (!/^01[0-9]{9}$/.test(phone)) return err("رقم مصري من ١١ رقم يبدأ بـ 01.");
-      saveUser(auth.currentUser, name, phone).then(go).catch(function(e){ err(friendly(e)); });
+      saveUser(auth.currentUser, name, phone)
+        .catch(function () { savePending(name, phone); })
+        .then(go);
     });
 
     $("toLogin").addEventListener("click", function(e){ e.preventDefault(); $("signupCard").style.display="none"; $("loginCard").style.display="block"; });

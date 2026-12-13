@@ -34,6 +34,9 @@
 <main class="auth-wrap">
   <div class="err" id="err"></div>
   <div class="ok" id="ok"></div>
+  <div style="margin:0 auto 14px;max-width:520px;background:#FFF4E6;border:1px solid #F5C08B;border-radius:12px;padding:11px 14px;font-size:13.5px;color:#3B3630;text-align:center">
+    مش لازم حساب عشان تطلب. <a href="index.html" style="font-weight:800;color:#C2410C">اطلب كزائر من غير تسجيل ‹</a>
+  </div>
 
   <section class="card2" id="signupCard">
     <h1>اعمل حسابك في وصلها</h1>
@@ -138,10 +141,18 @@
       }).catch(function () { showComplete(u); });
     }
     function google() {
+      var wait = setTimeout(function () {
+        var b1 = $("googleBtnTop"), b2 = $("googleBtnTop2");
+        if (b1) b1.disabled = false;
+        if (b2) b2.disabled = false;
+        err("جوجل خد وقت أطول من المتوقع. جرّب بالإيميل وكلمة السر تحت، أو اطلب كزائر.");
+      }, 45000);
+      var clear = function () { clearTimeout(wait); };
       var p = new firebase.auth.GoogleAuthProvider();
       p.setCustomParameters({ prompt: "select_account", hl: "ar" });
-      auth.signInWithPopup(p).then(function (cred) { return afterGoogle(cred.user); })
+      auth.signInWithPopup(p).then(function (cred) { clear(); return afterGoogle(cred.user); })
         .catch(function (e) {
+          clear();
           var c = (e && e.code) || '';
           // بعض المتصفحات (والتطبيق) بتمنع النوافذ المنبثقة — بنكمل بالتحويل المباشر
           if (c.indexOf('popup-blocked') > -1 || c.indexOf('operation-not-supported') > -1 || c.indexOf('cancelled-popup-request') > -1) {

@@ -248,13 +248,13 @@
       '<th style="text-align:right;padding:7px 4px;color:#7A7167;font-size:12px">التحصيل</th></tr></thead><tbody>';
     if(!ids.length) html+='<tr><td colspan="5" style="color:#8A8074;padding:10px 4px">مفيش محلات مسجلة لسه</td></tr>';
     ids.forEach(function(i){
-      var s=stores[i], list=orders.filter(function(o){return o.storeId===i && o.status!=='canceled';});
+      var s=stores[i], okey=s.catalogId||i, list=orders.filter(function(o){return o.storeId===okey && o.status!=='canceled';});
       var tot=list.reduce(function(a,o){return a+(+o.total||0);},0);
       var com=Math.round(tot*(CFG.commission_percent||5))/100;
-      var key=i+'|'+m, c=stm[key]&&stm[key].collected;
+      var key=okey+'|'+m, c=stm[key]&&stm[key].collected;
       html+='<tr style="border-top:1px solid #F3ECE1"><td style="padding:8px 4px"><b>'+s.name+'</b><div style="font-size:11.5px;color:#8A8074">'+(s.status==='approved'?'معتمد':'مستني موافقة')+'</div></td>'+
         '<td style="padding:8px 4px">'+list.length+'</td><td style="padding:8px 4px">'+money(tot)+'</td><td style="padding:8px 4px"><b style="color:#C2410C">'+money(com)+'</b></td>'+
-        '<td style="padding:8px 4px">'+(c?'<b style="color:#15803D">اتحصّلت</b>':'<button data-col="'+i+'" style="border:1px solid #E4D9C8;background:#fff;border-radius:9px;padding:6px 10px;font:700 12px/1 inherit;cursor:pointer">علّم كمحصّلة</button>')+'</td></tr>';
+        '<td style="padding:8px 4px">'+(c?'<b style="color:#15803D">اتحصّلت</b>':'<button data-col="'+okey+'" style="border:1px solid #E4D9C8;background:#fff;border-radius:9px;padding:6px 10px;font:700 12px/1 inherit;cursor:pointer">علّم كمحصّلة</button>')+'</td></tr>';
     });
     html+='</tbody></table></div>';
     document.getElementById('storesBody').innerHTML=html;

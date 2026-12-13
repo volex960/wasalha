@@ -246,7 +246,7 @@
   /* ---------- العملاء ---------- */
   function renderUsers(host) {
     if (usersErr) {
-      host.innerHTML = '<div class="card"><h3>محتاج صلاحية قراءة</h3><p class="muted">قراءة قائمة العملاء مرفوضة من قواعد Firestore. محتاج يتضاف للأدمن: <code dir="ltr">allow read: if request.auth.uid == \'g6SNQOYNfyg2JIsZ4LkeHkNPCGB3\'</code> على <code dir="ltr">/wasalha/users/list/{uid}</code>.</p></div>';
+      host.innerHTML = '<div class="card"><h3>محتاج صلاحية قراءة</h3><p class="muted">قراءة قائمة العملاء مرفوضة من قواعد Firestore. محتاج يتضاف للأدمن: <code dir="ltr">allow read: if request.auth.uid == \'nwznqbn79RUPuhppvJEGKcZeWkC3\'</code> على <code dir="ltr">/wasalha/users/list/{uid}</code>.</p></div>';
       return;
     }
     if (!users || !users.length) { host.innerHTML = '<div class="empty"><div class="ic">👥</div><b>مفيش عملاء مسجلين</b><span>كل عميل يعمل حساب هيظهر هنا.</span></div>'; return; }

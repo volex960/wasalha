@@ -22,7 +22,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "mix-crepe",
@@ -252,7 +253,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/mix-crepe.jpg"
  },
  {
   "id": "khat3am",
@@ -1044,7 +1047,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/khat3am.jpg"
  },
  {
   "id": "alfhat",
@@ -1544,7 +1549,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/alfhat.jpg"
  },
  {
   "id": "alshyf",
@@ -1567,7 +1574,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/alshyf.jpg"
  },
  {
   "id": "mshwyat-abw-mhmd",
@@ -1588,7 +1597,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/mshwyat-abw-mhmd.jpg"
  },
  {
   "id": "alsad",
@@ -1611,7 +1622,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/alsad.jpg"
  },
  {
   "id": "wlah",
@@ -1724,7 +1737,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/wlah.jpg"
  },
  {
   "id": "bshndy",
@@ -1745,7 +1760,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/bshndy.jpg"
  },
  {
   "id": "papa-abdh",
@@ -1766,7 +1783,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/papa-abdh.jpg"
  },
  {
   "id": "mshwyat",
@@ -1789,7 +1808,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/mshwyat.jpg"
  },
  {
   "id": "ice-roll",
@@ -1812,7 +1833,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/ice-roll.jpg"
  },
  {
   "id": "latino-cafe",
@@ -2908,7 +2931,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/latino-cafe.jpg"
  },
  {
   "id": "bellissimo-coffee",
@@ -3066,7 +3091,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/bellissimo-coffee.jpg"
  },
  {
   "id": "wade3",
@@ -3087,7 +3114,9 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13",
+  "photo": "assets/photos/wade3.jpg"
  },
  {
   "id": "hanky",
@@ -3110,7 +3139,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "alkbabgi",
@@ -3134,7 +3164,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "manshawy",
@@ -3157,7 +3188,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "diberky",
@@ -3180,7 +3212,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "swidan",
@@ -3203,7 +3236,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "heikal",
@@ -3226,7 +3260,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "roumany",
@@ -3249,7 +3284,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "shaimaa",
@@ -3272,7 +3308,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "gessraha",
@@ -3295,7 +3332,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "galaa",
@@ -3318,7 +3356,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "nawasany",
@@ -3341,7 +3380,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "etman",
@@ -3364,7 +3404,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "horreya",
@@ -3387,7 +3428,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "rabab",
@@ -3410,7 +3452,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "kokowawa",
@@ -3433,7 +3476,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "shorouk",
@@ -3456,7 +3500,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "hekaya",
@@ -3479,7 +3524,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "elwadi-agri",
@@ -3503,7 +3549,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "halwany-syria",
@@ -3526,7 +3573,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  },
  {
   "id": "gazara-reda",
@@ -3549,6 +3597,7 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "added": "2026-12-13"
  }
 ];

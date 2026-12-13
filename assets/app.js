@@ -330,7 +330,7 @@
         '<div class="field"><span>طريقة الدفع</span><div class="card" style="padding:12px;box-shadow:none;background:#F7FBF9;border-color:#DDEBE5">' +
           '<b>كاش عند الاستلام</b><div class="hint" style="color:var(--muted);font-size:12px">هي الطريقة الوحيدة المتاحة في النسخة الأولى.</div></div></div>' +
         '<button class="btn btn--primary btn--block" id="send">إتمام الطلب</button>' +
-        '<p class="note">بالضغط على إتمام الطلب، الطلب بيتسجل وبيتبعت للمحل على واتساب أو يتصل بيه.</p>' +
+        '<p class="note">مش لازم حساب — تقدر تطلب كزائر. بالضغط على إتمام الطلب، الطلب بيتسجل وبيتبعت للمحل على واتساب أو يتصل بيه.</p>' +
       '</div></div>' + footer();
 
     Array.prototype.forEach.call(app.querySelectorAll('[data-qty]'), function (b) {
@@ -367,25 +367,31 @@
 
   function fieldBad(id, bad) { $(id).parentNode.classList.toggle('is-bad', bad); return !bad; }
   function submitOrder() {
-    // مفيش طلب من غير حساب
-    if (!window.__custUser) {
-      if (!window.WASALHA) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
-      var btn0 = $('#send'); if (btn0) { btn0.disabled = true; btn0.textContent = 'بنتأكد من حسابك...'; }
-      window.WASALHA.loadFirebase(function (ok) {
-        var a = ok && window.WASALHA.auth();
-        if (!a) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
-        // currentUser بيترجع null لحد ما Firebase يرجّع الجلسة المحفوظة، فنسنّى الحالة
-        var done = false;
-        var unsub = a.onAuthStateChanged(function (u) {
-          if (done) return;
-          done = true;
-          if (typeof unsub === 'function') { try { unsub(); } catch (e) {} }
-          if (!u) { location.href = 'auth.html?next=' + encodeURIComponent(location.hash || '#/cart'); return; }
-          window.__custUser = u;
-          var b = $('#send'); if (b) { b.disabled = false; b.textContent = 'إتمام الطلب'; }
-          submitOrder();
+    // الطلب مش لازم حساب: بنشوف بسرعة لو فيه حساب مسجل، ولو مفيش بنكمّل كزائر
+    if (!window.__custUser && !window.__guestOk) {
+      var btn0 = $('#send'); if (btn0) { btn0.disabled = true; btn0.textContent = 'ثانية واحدة...'; }
+      var fired = false;
+      var fire = function (u) {
+        if (fired) return;
+        fired = true;
+        window.__custUser = u || null;
+        window.__guestOk = !u;
+        var b = $('#send'); if (b) { b.disabled = false; b.textContent = 'إتمام الطلب'; }
+        submitOrder();
+      };
+      // مهلة صارمة: مفيش «جارٍ التحقق» للأبد
+      setTimeout(function () { fire(null); }, 4000);
+      if (!window.WASALHA) { fire(null); return; }
+      try {
+        window.WASALHA.loadFirebase(function (ok) {
+          var a = ok && window.WASALHA.auth();
+          if (!a) { fire(null); return; }
+          var unsub = a.onAuthStateChanged(function (u) {
+            if (typeof unsub === 'function') { try { unsub(); } catch (e) {} }
+            fire(u || null);
+          });
         });
-      });
+      } catch (e) { fire(null); }
       return;
     }
     var name = $('#f-name').value.trim();

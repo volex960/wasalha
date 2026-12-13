@@ -274,7 +274,9 @@
         '<div class="info__row"><span class="info__ic">💵</span><div>الدفع كاش عند الاستلام · التوصيل ' + money(deliveryFee(store(cart.storeId)||{})) + '</div></div>' +
       '</div>' +
       '<div class="actions">' + actionBtns + '</div>' +
+      mapBlock(s) +
       body + footer();
+    initStoreMap(s);
 
     Array.prototype.forEach.call(app.querySelectorAll('[data-add]'), function (b) {
       b.addEventListener('click', function () {
@@ -293,6 +295,30 @@
       if (t.length < 3) { toast('اكتب طلبك الأول'); return; }
       addCustom(s, t, null);
     });
+  }
+
+  /* ---------- خريطة مدمجة (Leaflet + OpenStreetMap، من غير أي مفتاح) ---------- */
+  function coordsOf(s) {
+    if (s.lat && s.lng) return [Number(s.lat), Number(s.lng)];
+    var m = String(s.maps || '').match(/query=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (m) return [Number(m[1]), Number(m[2])];
+    return null;
+  }
+  function mapBlock(s) {
+    return coordsOf(s) ? '<div id="storeMap" style="height:210px;border-radius:16px;overflow:hidden;margin:12px 0;border:1px solid #EFE6D8;background:#F4EFE6"></div>' : '';
+  }
+  function initStoreMap(s) {
+    var el = document.getElementById('storeMap');
+    var c = coordsOf(s);
+    if (!el || !c || typeof L === 'undefined') return;
+    try {
+      var map = L.map(el, { scrollWheelZoom: false }).setView(c, 16);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '© OpenStreetMap'
+      }).addTo(map);
+      L.marker(c).addTo(map).bindPopup(esc(s.name));
+      setTimeout(function () { map.invalidateSize(); }, 300);
+    } catch (e) {}
   }
 
   function viewCart() {

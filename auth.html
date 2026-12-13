@@ -115,6 +115,7 @@
     if (!ready) { err("تعذر تحميل خدمة الحسابات. اتأكد من النت."); return; }
     var auth = A.auth();
     auth.onAuthStateChanged(function (u) { if (u) go(); });
+    auth.getRedirectResult().then(function (r) { if (r && r.user) afterGoogle(r.user); }).catch(function (e) { err(friendly(e)); });
 
     $("signupForm").addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -140,7 +141,14 @@
       var p = new firebase.auth.GoogleAuthProvider();
       p.setCustomParameters({ prompt: "select_account", hl: "ar" });
       auth.signInWithPopup(p).then(function (cred) { return afterGoogle(cred.user); })
-        .catch(function (e) { err(friendly(e)); });
+        .catch(function (e) {
+          var c = (e && e.code) || '';
+          // بعض المتصفحات (والتطبيق) بتمنع النوافذ المنبثقة — بنكمل بالتحويل المباشر
+          if (c.indexOf('popup-blocked') > -1 || c.indexOf('operation-not-supported') > -1 || c.indexOf('cancelled-popup-request') > -1) {
+            auth.signInWithRedirect(p); return;
+          }
+          err(friendly(e));
+        });
     }
     $("googleBtnTop").addEventListener("click", google);
     $("googleBtnTop2").addEventListener("click", google);

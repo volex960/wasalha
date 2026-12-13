@@ -466,12 +466,22 @@
   }
   // صاحب المحل (uid) بيتقرا من مستند الكتالوج عشان الطلب يوصل للوحة صح
   function fetchOwnerUid(storeId) {
-    var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
-      '/databases/(default)/documents/wasalha/catalog/stores/' + encodeURIComponent(storeId) + '?key=' + FS.key;
-    return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
-      var f = d && d.fields && d.fields.ownerUid;
-      return f && f.stringValue ? f.stringValue : '';
-    }).catch(function () { return ''; });
+    // wasalha/storeOwners/{storeId} = { uid } — بيتكتب أوتوماتيك لما صاحب المحل يفتح لوحته
+    var base = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
+      '/databases/(default)/documents/wasalha/';
+    return fetch(base + 'storeOwners/list/' + encodeURIComponent(storeId) + '?key=' + FS.key)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var f = d && d.fields && d.fields.uid;
+        if (f && f.stringValue) return f.stringValue;
+        // احتياطي: مستند الكتالوج
+        return fetch(base + 'catalog/stores/' + encodeURIComponent(storeId) + '?key=' + FS.key)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (c) {
+            var o = c && c.fields && c.fields.ownerUid;
+            return o && o.stringValue ? o.stringValue : '';
+          }).catch(function () { return ''; });
+      }).catch(function () { return ''; });
   }
 
   function firestoreWrite(order) {

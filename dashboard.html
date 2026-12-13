@@ -322,6 +322,18 @@
     DB.addOrder(o); beep(); renderOrders(); renderMoney();
     toast("طلب جديد " + o.id + " · " + A.money(o.total));
   }
+  // بيسجل صاحب المحل لمحله في مستند عام، عشان طلبات العملاء توصل له ولقناته
+  function claimOwner(catalogId, uid) {
+    try {
+      if (!catalogId || !uid || !window.firebase) return;
+      var db = window.firebase.firestore();
+      db.collection("wasalha").doc("storeOwners").collection("list").doc(catalogId).set({
+        uid: uid, catalogId: catalogId, name: (store && store.name) || "",
+        at: new Date().toISOString()
+      }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+
   function notifyCustomer(id, to) {
     var o = (DB.ordersOf(orderKey) || []).filter(function (x) { return x.id === id; })[0];
     if (!o || !o.customerUid || !window.WNotify) return;
@@ -369,6 +381,7 @@
         document.getElementById("storeName").textContent = store.name;
         document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;
         if (window.WNotify) window.WNotify.init({ role: "merchant", uid: storeId });
+        claimOwner(orderKey, storeId);
         renderAll();
       });
     });

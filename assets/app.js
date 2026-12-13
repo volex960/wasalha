@@ -592,8 +592,8 @@
           '<a href="#/c/retail">المحلات</a></div>' +
         '<div><h3>وصلها</h3>' +
           '<a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a>' +
-          '<a href="pricing.html">قائمة الأسعار</a><a href="account.html">حسابي</a>' +
-          '<a href="merchant.html">سجّل محلك</a></div>' +
+          '<a href="pricing.html">قائمة الأسعار</a><a href="download.html">تحميل التطبيق</a>' +
+          '<a href="account.html">حسابي</a><a href="merchant.html">سجّل محلك</a></div>' +
       '</div><div class="foot2__bar">© وصلها — طلبات كفر الزيات · الدفع كاش عند الاستلام</div></div>';
   }
 

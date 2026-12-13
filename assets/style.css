@@ -43,6 +43,7 @@ body.has-cart main{padding-bottom:104px}
 .logo__sub{font-size:11px;color:var(--muted);font-weight:600}
 .top__spacer{flex:1}
 .icon-btn{position:relative;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--brand)}
+.badge[hidden]{display:none}
 .badge{position:absolute;top:-5px;inset-inline-start:-5px;min-width:20px;height:20px;border-radius:999px;background:var(--accent);color:#3A2A00;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
 
 /* ---------- hero ---------- */

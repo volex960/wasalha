@@ -289,6 +289,16 @@
     Array.prototype.forEach.call(app.querySelectorAll('[data-qty]'), function (b) {
       b.addEventListener('click', function () { setQty(b.getAttribute('data-qty'), +b.getAttribute('data-d')); });
     });
+    var gps = $('#useGps');
+    if (gps) gps.addEventListener('click', function () {
+      var m = $('#gpsMsg');
+      if (!navigator.geolocation) { if (m) m.textContent = 'متصفحك مش بيدعم تحديد الموقع'; return; }
+      if (m) m.textContent = 'بنجيب موقعك...';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        window.__custPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (m) m.textContent = 'تم — المندوب هيعرف يوصل أسرع';
+      }, function () { if (m) m.textContent = 'مش قادر أجيب الموقع — اكتب العنوان بإيدك'; }, { enableHighAccuracy: true, timeout: 9000 });
+    });
     var ac = $('#addcustom');
     if (ac) ac.addEventListener('click', function () {
       var t = $('#custom').value.trim();
@@ -352,6 +362,7 @@
         '<label class="field"><span>الاسم</span><input id="f-name" autocomplete="name" placeholder="اسمك"><div class="err">اكتب اسمك</div></label>' +
         '<label class="field"><span>رقم الموبايل</span><input id="f-phone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel"><div class="err">رقم مصري من 11 رقم يبدأ بـ 01</div></label>' +
         '<label class="field"><span>العنوان</span><textarea id="f-addr" placeholder="الشارع، علامة مميزة، الدور"></textarea><div class="err">اكتب عنوان واضح</div></label>' +
+        '<div style="margin:-6px 0 10px"><button type="button" class="btn btn--ghost" id="useGps" style="font-size:13px;padding:8px 12px">📍 استخدم موقعي الحالي</button><span id="gpsMsg" class="muted" style="font-size:12px;margin-inline-start:8px"></span></div>' +
         '<label class="field"><span>ملاحظات (اختياري)</span><textarea id="f-notes" placeholder="مثال: بدون بصل، اتصل قبل الوصول"></textarea></label>' +
         '<div class="field"><span>طريقة الدفع</span><div class="card" style="padding:12px;box-shadow:none;background:#F7FBF9;border-color:#DDEBE5">' +
           '<b>كاش عند الاستلام</b><div class="hint" style="color:var(--muted);font-size:12px">هي الطريقة الوحيدة المتاحة في النسخة الأولى.</div></div></div>' +
@@ -527,7 +538,9 @@
       id: fsVal(o.id), storeId: fsVal(o.storeId), storeName: fsVal(o.storeName),
       status: fsVal('new'), statusAt: fsVal(at), updatedAt: fsVal(at),
       total: fsVal(Number(o.total) || 0),
-      custName: fsVal(String((o.customer && o.customer.name) || '').split(' ')[0])
+      custName: fsVal(String((o.customer && o.customer.name) || '').split(' ')[0]),
+      custLat: fsVal(Number((window.__custPos || {}).lat) || 0),
+      custLng: fsVal(Number((window.__custPos || {}).lng) || 0)
     };
     var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
       '/databases/(default)/documents/wasalha/track/list?documentId=' + encodeURIComponent(o.id) + '&key=' + FS.key;

@@ -447,3 +447,40 @@
   window.addEventListener('hashchange', render);
   render();
 })();
+
+
+/* ---------- PULL-TO-REFRESH (works in browser + inside the app) ----------
+   اسحب لأسفل من أول الصفحة عشان تجيب أحدث المحلات والأسعار. */
+(function pullToRefresh(){
+  if (window.__ptr) return; window.__ptr = true;
+  var startY = 0, pulling = false, bar = null;
+  function indicator(){
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;height:0;background:#C2410C;color:#fff;' +
+      'font:700 13px/38px system-ui,sans-serif;text-align:center;overflow:hidden;z-index:9999;transition:height .18s';
+    bar.textContent = 'اسحب للتحديث';
+    document.body.appendChild(bar);
+    return bar;
+  }
+  document.addEventListener('touchstart', function(e){
+    if (window.scrollY <= 0 && !document.querySelector('.sheet, .modal, .drawer')) {
+      startY = e.touches[0].clientY; pulling = true;
+    }
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if (!pulling) return;
+    var d = e.touches[0].clientY - startY;
+    if (d > 12) { var b = indicator(); b.style.height = Math.min(d, 64) + 'px'; b.textContent = d > 64 ? 'سيب عشان يتحدث' : 'اسحب للتحديث'; }
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (!pulling) return; pulling = false;
+    var d = (e.changedTouches[0] ? e.changedTouches[0].clientY : 0) - startY;
+    if (bar) { bar.style.height = '0px'; }
+    if (d > 64) {
+      var u = new URL(location.href);
+      u.searchParams.set('t', Date.now());
+      location.replace(u.toString());
+    }
+  }, {passive:true});
+})();

@@ -54,7 +54,7 @@ window.WASALHA_CONFIG = {
     // كود دخول لوحة الأدمن — غيّره قبل النشر
     code: 'wasalha-admin-2026',
     // الحساب الوحيد المسموح له يفتح لوحة الأدمن (Firebase Auth uid)
-    uid: 'g6SNQOYNfyg2JIsZ4LkeHkNPCGB3'
+    uid: 'nwznqbn79RUPuhppvJEGKcZeWkC3'
   },
 
   // ---------- قنوات الطلبات (ntfy مجاني) ----------

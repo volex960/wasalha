@@ -314,7 +314,10 @@
     save('last', order);
 
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'بيتسجل...';
-    Promise.all([firestoreWrite(order), postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no)]).then(function () {
+    fetchOwnerUid(s.id).then(function (uid) {
+      order.shopUid = uid || '';
+      return Promise.all([firestoreWrite(order), postLog(CONFIG.logs.orders, JSON.stringify(order), 'New order ' + no)]);
+    }).then(function () {
       cart = { storeId: null, lines: [] }; saveCart();
       location.hash = '#/done/' + no;
     });
@@ -332,6 +335,16 @@
     }
     return { stringValue: String(v == null ? '' : v) };
   }
+  // صاحب المحل (uid) بيتقرا من مستند الكتالوج عشان الطلب يوصل للوحة صح
+  function fetchOwnerUid(storeId) {
+    var url = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
+      '/databases/(default)/documents/wasalha/catalog/stores/' + encodeURIComponent(storeId) + '?key=' + FS.key;
+    return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      var f = d && d.fields && d.fields.ownerUid;
+      return f && f.stringValue ? f.stringValue : '';
+    }).catch(function () { return ''; });
+  }
+
   function firestoreWrite(order) {
     var fields = {};
     Object.keys(order).forEach(function (k) { fields[k] = fsVal(order[k]); });

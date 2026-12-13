@@ -390,6 +390,18 @@
   }
   setInterval(function () { renderOrders(); }, 10000);
 
+  // تنبيه صوتي متكرر لحد ما المحل يفتح الطلبات (بحد أقصى ١٢ مرة)
+  var beepCount = 0, lastBeep = 0;
+  setInterval(function () {
+    var fresh = (DB.ordersOf(orderKey) || []).filter(function (o) { return o.status === "new"; }).length;
+    if (!fresh) { beepCount = 0; return; }
+    if (beepCount >= 12) return;
+    if (Date.now() - lastBeep < 20000) return;
+    lastBeep = Date.now(); beepCount++;
+    beep();
+    if (beepCount === 1) toast("فيه " + fresh + " طلب جديد مستني — صوت التنبيه هيكرر كل ٢٠ ثانية");
+  }, 5000);
+
   window.onNewOrder = function (o) {
     if (o && o.storeId === orderKey) { beep(); toast("طلب جديد " + o.id + " · " + A.money(o.total)); }
   };

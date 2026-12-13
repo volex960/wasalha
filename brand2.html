@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وصلها — الهوية (فيكتور)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#12433B;--gold:#F4B942;--cream:#FAF6EE;--ink:#101B18}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#EDE7DB;font-family:'Cairo',sans-serif;padding:26px;width:980px;display:flex;flex-direction:column;gap:22px}
+  h2{font-size:15px;color:#5C6B65;font-weight:700}
+  .row{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .card{background:var(--cream);border-radius:20px;display:grid;place-items:center;padding:18px}
+  .sq{width:300px;height:300px}
+  .ci{width:220px;height:220px;border-radius:50%}
+  .dark{background:var(--teal)}
+  .word{font-weight:900;font-size:64px;color:var(--teal);line-height:1}
+  .sub{font-weight:700;font-size:15px;color:#1B6153;margin-top:6px;text-align:center}
+  .swipe{width:96px;height:8px;border-radius:8px;background:var(--gold);transform:skewX(-22deg);margin-top:5px}
+  .lock{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .sizes{display:flex;align-items:flex-end;gap:22px}
+  .sz{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#5C6B65}
+  .mono{color:#101B18}
+  .monoW{color:#fff}
+</style>
+</head>
+<body>
+
+<h2>الشعار — راكب السكوتر (فيكتور)</h2>
+<div class="row">
+  <div class="card sq"><div class="lock"><img src="assets/logo-rider.svg" width="170" height="170" alt=""><div class="word">وصلها</div><div class="swipe"></div><div class="sub">طلبات كفر الزيات</div></div></div>
+  <div class="card ci"><img src="assets/logo-rider.svg" width="170" height="170" alt=""></div>
+  <div class="card dark sq"><img src="assets/logo-rider-mono.svg" width="170" height="170" alt="" style="color:#fff"></div>
+</div>
+
+<h2>أيقونة التطبيق — دبوس الموقع (فيكتور)</h2>
+<div class="row">
+  <div class="card sq"><img src="assets/logo-appicon.svg" width="220" height="220" alt=""></div>
+  <div class="card ci"><img src="assets/logo-pin.svg" width="160" height="160" alt=""></div>
+  <div class="card"><img src="assets/logo-pin-mono.svg" width="140" height="140" alt="" style="color:#101B18"></div>
+</div>
+
+<h2>المقاسات الصغيرة</h2>
+<div class="row card" style="padding:22px">
+  <div class="sizes">
+    <div class="sz"><img src="assets/logo-appicon.svg" width="48" height="48" alt=""><span>48</span></div>
+    <div class="sz"><img src="assets/logo-appicon.svg" width="96" height="96" alt=""><span>96</span></div>
+    <div class="sz"><img src="assets/logo-appicon.svg" width="256" height="256" alt=""><span>256</span></div>
+    <div class="sz"><img src="assets/logo-rider.svg" width="48" height="48" alt=""><span>48</span></div>
+    <div class="sz"><img src="assets/logo-rider.svg" width="96" height="96" alt=""><span>96</span></div>
+  </div>
+</div>
+
+</body>
+</html>

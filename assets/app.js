@@ -205,7 +205,7 @@
             return '<a href="tel:' + p + '" dir="ltr" style="display:inline-block">' + p + '</a>';
           }).join(' · ') + '</div></div>' +
         (s.rating ? '<div class="info__row"><span class="info__ic">⭐</span><div>تقييم جوجل ' + s.rating.toFixed(1) + ' من ' + s.ratingCount + ' تقييم</div></div>' : '') +
-        '<div class="info__row"><span class="info__ic">💵</span><div>الدفع كاش عند الاستلام · التوصيل يُتفق عليه مع المحل</div></div>' +
+        '<div class="info__row"><span class="info__ic">💵</span><div>الدفع كاش عند الاستلام · التوصيل ' + money(deliveryFee(store(cart.storeId)||{})) + '</div></div>' +
       '</div>' +
       '<div class="actions">' + actionBtns + '</div>' +
       body + footer();
@@ -249,9 +249,11 @@
       '<a class="back" href="#/s/' + s.id + '">→ ' + esc(s.name) + '</a>' +
       '<div class="pad"><h1 style="font-size:20px;margin:6px 0 12px">سلة الطلب</h1></div>' +
       '<div class="pad"><div class="card">' + lines +
-        '<div class="sum"><span>الإجمالي</span><span>' + money(cartTotal()) + '</span></div>' +
+        '<div class="sum"><span>الأصناف</span><span>' + money(cartTotal()) + '</span></div>' +
+        '<div class="sum"><span>التوصيل</span><span>' + money(deliveryFee(s)) + '</span></div>' +
+        '<div class="sum" style="font-size:17px"><span>الإجمالي</span><span>' + money(cartTotal() + deliveryFee(s)) + '</span></div>' +
         (hasCustom ? '<p class="note">في أصناف سعرها يتأكد من المحل، مش محسوبة في الإجمالي.</p>' : '') +
-        '<p class="note">التوصيل يُتفق عليه مع المحل · الدفع كاش عند الاستلام</p>' +
+        '<p class="note">سعر المشوار من ملف الإعداد · الدفع كاش عند الاستلام</p>' +
       '</div></div>' +
       '<div class="pad" style="margin-top:16px"><div class="card">' +
         '<h2 style="font-size:16px;margin:0 0 12px">بيانات التوصيل</h2>' +
@@ -291,7 +293,7 @@
     var text = 'طلب جديد من «وصلها»\nرقم الطلب: ' + no +
       '\nالمحل: ' + s.name +
       '\n--------------------\n' + linesTxt +
-      '\n--------------------\nالإجمالي (بدون التوصيل): ' + money(cartTotal()) +
+      '\n--------------------\nالأصناف: ' + money(cartTotal()) + '\nالتوصيل: ' + money(fee) + '\nالإجمالي: ' + money(cartTotal() + fee) +
       '\nالدفع: كاش عند الاستلام' +
       '\nالاسم: ' + name + '\nالموبايل: ' + phone + '\nالعنوان: ' + addr +
       (notes ? '\nملاحظات: ' + notes : '');
@@ -446,7 +448,7 @@
   }
 
   function footer() {
-    return appBlock() + '<div class="foot"><b>وصلها</b> — طلبات كفر الزيات. الدفع كاش عند الاستلام والتوصيل يُتفق عليه مع المحل.<br>' +
+    return appBlock() + '<div class="foot"><b>وصلها</b> — طلبات كفر الزيات. الدفع كاش عند الاستلام، وسعر المشوار ظاهر في السلة والفاتورة.<br>' +
       'الأسعار والأرقام من بيانات المحلات المعلنة، وتتأكد مع المحل قبل التحضير.<br>' +
       '<a class="linkish" href="#/join">سجّل محلك</a> · <a class="linkish" href="#/orders">طلباتي</a></div>';
   }

@@ -286,6 +286,7 @@
     if (!ok) { toast('راجع البيانات الناقصة'); return; }
 
     var s = store(cart.storeId);
+    var fee = deliveryFee(s);
     var no = 'WS-' + Date.now().toString(36).toUpperCase().slice(-5);
     var linesTxt = cart.lines.map(function (l) {
       return l.qty + ' × ' + l.name + (l.variant ? ' (' + l.variant + ')' : '') + ' — ' + (l.price ? money(l.price * l.qty) : 'السعر يتأكد');
@@ -298,12 +299,11 @@
       '\nالاسم: ' + name + '\nالموبايل: ' + phone + '\nالعنوان: ' + addr +
       (notes ? '\nملاحظات: ' + notes : '');
 
-    var fee = deliveryFee(s);
     var items = cart.lines.map(function (l) {
       return { name: l.name + (l.variant ? ' (' + l.variant + ')' : ''), price: l.price || 0, qty: l.qty };
     });
     var order = {
-      id: no, storeId: s.id, shopId: s.id, storeName: s.name,
+      id: no, no: no, storeId: s.id, shopId: s.id, storeName: s.name,
       items: items, subtotal: cartTotal(), delivery: fee, total: cartTotal() + fee,
       customer: { name: name, phone: phone, address: addr, notes: notes },
       status: 'new', createdAt: new Date().toISOString(),
@@ -311,7 +311,7 @@
     };
     var hist = load('orders', []);
     hist.unshift(order); save('orders', hist.slice(0, 40));
-    save('last', order);
+    save('last', order); window.__lastOrder = order;
 
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'بيتسجل...';
     fetchOwnerUid(s.id).then(function (uid) {
@@ -375,14 +375,20 @@
   }
 
   function viewDone(no) {
-    var o = load('last', null);
-    if (!o || o.no !== no) { location.hash = '#/'; return; }
+    var o = window.__lastOrder || load('last', null);
+    if (!o || (o.id || o.no) !== no) { location.hash = '#/'; return; }
+    window.__lastOrder = o;
     var s = store(o.storeId);
     var wa = s && s.whatsapp ? '<a class="btn btn--wa btn--block" href="' + waLink(s.whatsapp, o.text) + '" target="_blank" rel="noopener">ابعت الطلب للمحل على واتساب</a>' : '';
     var call = s ? '<a class="btn btn--ghost btn--block" href="tel:' + s.phones[0] + '">اتصل بالمحل واقرأ الطلب</a>' : '';
     app.innerHTML =
       '<div class="done"><div class="done__ic">✓</div><h1>طلبك جاهز</h1>' +
-        '<p>اتسجل عندنا برقم</p><div class="ono" dir="ltr">' + esc(o.no) + '</div>' +
+        '<p>اتسجل عندنا برقم</p><div class="ono" dir="ltr">' + esc(o.id || o.no) + '</div>' +
+        '<div class="card" style="margin:14px 0 0;text-align:right">' +
+          '<div class="sum"><span>الأصناف</span><span>' + money(o.subtotal != null ? o.subtotal : o.total) + '</span></div>' +
+          '<div class="sum"><span>التوصيل</span><span>' + money(o.delivery || 0) + '</span></div>' +
+          '<div class="sum" style="font-size:17px"><span>الإجمالي</span><span>' + money(o.total) + '</span></div>' +
+        '</div>' +
         '<p style="margin-top:14px">دلوقتي ابعت نفس الطلب للمحل عشان يبدأ يحضّره.</p></div>' +
       '<div class="pad"><div class="card recap">' +
         '<div style="font-weight:800;margin-bottom:8px">' + esc(o.storeName) + '</div>' +

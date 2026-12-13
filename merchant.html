@@ -107,7 +107,8 @@
 </main>
 
 <script src="assets/config.js?v=2"></script>
-<script src="assets/store-lib.js?v=1"></script>
+<script src="assets/catalog.js?v=1"></script>
+<script src="assets/store-lib.js?v=2"></script>
 <script>
 (function () {
   var A = window.WASALHA, DB = A.DB, auth = null;
@@ -160,6 +161,7 @@
       email: user.email || "",
       provider: (user.providerData[0] || {}).providerId || "password",
       status: "pending",
+      catalogId: A.matchCatalog(name) || null,
       createdAt: new Date().toISOString(),
       commission_percent: (A.CFG.commission_percent || 5)
     };

@@ -73,7 +73,7 @@
 
 <script src="assets/config.js?v=2"></script>
 <script src="assets/catalog.js?v=1"></script>
-<script src="assets/store-lib.js?v=2"></script>
+<script src="assets/store-lib.js?v=3"></script>
 <script>
 (function () {
   var A = window.WASALHA, DB = A.DB, CFG = A.CFG, ST = A.STATUS;
@@ -237,16 +237,23 @@
   }
   setInterval(function () { renderOrders(); }, 10000);
 
+  window.onNewOrder = function (o) {
+    if (o && o.storeId === orderKey) { beep(); toast("طلب جديد " + o.id + " · " + A.money(o.total)); }
+  };
   A.loadFirebase(function () {
     var auth = A.auth();
     auth.onAuthStateChanged(function (u) {
       if (!u) { location.href = "merchant.html"; return; }
-      storeId = u.uid; store = DB.store(storeId); orderKey = (store && store.catalogId) || storeId;
-      if (!store) { location.href = "merchant.html"; return; }
-      document.getElementById("storeName").textContent = store.name;
-      document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;
-      renderAll(); subscribe();
+      storeId = u.uid;
+      A.sync(function () {
+        store = DB.store(storeId); orderKey = (store && store.catalogId) || storeId;
+        if (!store) { location.href = "merchant.html"; return; }
+        document.getElementById("storeName").textContent = store.name;
+        document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;
+        renderAll();
+      });
     });
+    A.onChange(function () { if (store) { renderOrders(); renderMoney(); } });
   });
 
   document.querySelectorAll(".tab").forEach(function (t) {

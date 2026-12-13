@@ -66,3 +66,10 @@ table.tbl2 tr:last-child td{border-bottom:0}
   .tabs{scroll-padding-inline:14px}
   .kpi b{font-size:19px}
 }
+
+/* منع أي نص طويل (كود المحل) إنه يمدد الصفحة أفقيًا */
+.tb__in{overflow:hidden}
+.tb__logo{min-width:0;flex:1 1 auto;overflow:hidden}
+.tb__logo>span{min-width:0;overflow:hidden}
+.tb__name,.tb__sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dash,.adm{overflow-x:hidden}

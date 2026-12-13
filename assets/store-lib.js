@@ -69,13 +69,13 @@
     jobs.push(ref("orders", "list").orderBy("createdAt", "desc").limit(300).get().then(function (snap) {
       var a = []; snap.forEach(function (d) { a.push(Object.assign({ id: d.id }, d.data())); });
       cache.orders = a;
-    }));
+    }).catch(function () { /* القواعد بتمنع القائمة الكاملة للمحل — بنكمل */ }));
     jobs.push(ref("shops", "items").get().then(function (snap) {
       snap.forEach(function (d) { cache.stock[d.id] = d.data(); });
-    }));
+    }).catch(function () {}));
     jobs.push(ref("payouts", "list").get().then(function (snap) {
       snap.forEach(function (d) { cache.statements[d.id] = d.data(); });
-    }));
+    }).catch(function () {}));
     Promise.all(jobs).then(function () {
       if (cb) cb(true);
       notify();

@@ -268,7 +268,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/mix-crepe.jpg"
  },
  {
   "id": "khat3am",
@@ -1560,7 +1561,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/mtam-alfhat.jpg"
  },
  {
   "id": "alshyf",
@@ -1709,7 +1711,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/mtam-alshyf.jpg"
  },
  {
   "id": "mshwyat-abw-mhmd",
@@ -2293,7 +2296,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/mtam-mshwyat.jpg"
  },
  {
   "id": "ice-roll",
@@ -3644,7 +3648,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/wade3.jpg"
  },
  {
   "id": "hanky",
@@ -4239,7 +4244,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8238779,30.8202517"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8238779,30.8202517",
+  "photo": "assets/photos/hassouna-fatatry.jpg"
  },
  {
   "id": "bytza-mylanw",
@@ -4500,7 +4506,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8077467,30.823245999999997"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8077467,30.823245999999997",
+  "photo": "assets/photos/bytza-mylanw.jpg"
  },
  {
   "id": "mtam-alswry-alqryh-aldmshqyh",
@@ -4807,7 +4814,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.823275799999998,30.818515899999998"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.823275799999998,30.818515899999998",
+  "photo": "assets/photos/mtam-alswry-alqryh-aldmshqyh.jpg"
  },
  {
   "id": "ftatry-alshykh",
@@ -5023,7 +5031,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.825489899999997,30.818052899999998"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.825489899999997,30.818052899999998",
+  "photo": "assets/photos/ftatry-alshykh.jpg"
  },
  {
   "id": "mtam-sy-fwl",
@@ -5196,7 +5205,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8219538,30.8162363"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8219538,30.8162363",
+  "photo": "assets/photos/mtam-sy-fwl.jpg"
  },
  {
   "id": "rezzo",
@@ -5592,7 +5602,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8240627,30.8134002"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8240627,30.8134002",
+  "photo": "assets/photos/rezzo.jpg"
  },
  {
   "id": "brwst-myl",
@@ -5904,7 +5915,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8215924,30.819284999999997"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8215924,30.819284999999997",
+  "photo": "assets/photos/brwst-myl.jpg"
  },
  {
   "id": "mtam-mks-bytza",
@@ -6597,7 +6609,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8256277,30.8200522"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8256277,30.8200522",
+  "photo": "assets/photos/mtam-mks-bytza.jpg"
  },
  {
   "id": "ftatry-almwmn",
@@ -6745,7 +6758,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8234906,30.818462399999998"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8234906,30.818462399999998",
+  "photo": "assets/photos/ftatry-almwmn.jpg"
  },
  {
   "id": "kshry-alzaym-baldlgmwn",
@@ -6857,7 +6871,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.806814099999997,30.8345776"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.806814099999997,30.8345776",
+  "photo": "assets/photos/kshry-alzaym-baldlgmwn.jpg"
  },
  {
   "id": "family-fried-chicken",
@@ -7160,7 +7175,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8163625,30.813609399999997"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8163625,30.813609399999997",
+  "photo": "assets/photos/family-fried-chicken.jpg"
  },
  {
   "id": "burger-sika",
@@ -7208,7 +7224,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8233839,30.8227038"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8233839,30.8227038",
+  "photo": "assets/photos/burger-sika.jpg"
  },
  {
   "id": "mtam-am-ashrf",
@@ -7474,7 +7491,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.811226899999998,30.833523999999997"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.811226899999998,30.833523999999997",
+  "photo": "assets/photos/mtam-am-ashrf.jpg"
  },
  {
   "id": "gzarh-abd-el-ftah-sabrabwshryf",
@@ -7550,7 +7568,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8359025,30.8640635"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8359025,30.8640635",
+  "photo": "assets/photos/gzarh-abd-el-ftah-sabrabwshryf.jpg"
  },
  {
   "id": "abw-shryf-llmshwyat",
@@ -7690,7 +7709,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.823059999999998,30.815504899999997"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.823059999999998,30.815504899999997",
+  "photo": "assets/photos/abw-shryf-llmshwyat.jpg"
  },
  {
   "id": "aladdin-burger-sweets-kafr-el-zayat",
@@ -8118,7 +8138,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8248896,30.816050299999997"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8248896,30.816050299999997",
+  "photo": "assets/photos/aladdin-burger-sweets-kafr-el-zayat.jpg"
  },
  {
   "id": "molo-broast-kafr-elzayat-mwlw-brwst-kfr-alzyat",
@@ -8429,7 +8450,8 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.8254225,30.8168075"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.8254225,30.8168075",
+  "photo": "assets/photos/molo-broast-kafr-elzayat-mwlw-brwst-kfr-alzyat.jpg"
  },
  {
   "id": "bytza-taym",
@@ -8561,6 +8583,7 @@ window.WASALHA_STORES = [
    }
   ],
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
-  "maps": "https://www.google.com/maps/search/?api=1&query=30.824152599999998,30.8131649"
+  "maps": "https://www.google.com/maps/search/?api=1&query=30.824152599999998,30.8131649",
+  "photo": "assets/photos/bytza-taym.jpg"
  }
 ];

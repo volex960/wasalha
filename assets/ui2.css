@@ -57,10 +57,10 @@ body{background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-
 .ad img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 10s ease-in-out infinite alternate}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12)}}
 .ad__sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,14,9,.88) 6%,rgba(20,14,9,.5) 52%,rgba(20,14,9,.1) 100%)}
-.ad__tag{position:absolute;top:11px;inset-inline-start:11px;background:rgba(255,255,255,.93);color:#6B5B4A;font:800 10px/1 "Cairo",sans-serif;padding:6px 9px;border-radius:7px}
-.ad__body{position:absolute;inset-inline:0;bottom:0;padding:14px 16px}
-.ad__name{display:block;font:800 clamp(18px,4.4vw,28px)/1.15 "Cairo",sans-serif;margin:0 0 3px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
-.ad__sub{display:block;font:600 12px/1.5 "Cairo",sans-serif;color:#F4E7D8;margin:0 0 9px}
+.ad__tag{position:absolute;top:11px;right:11px;left:auto;background:rgba(255,255,255,.93);color:#6B5B4A;font:800 10px/1 "Cairo",sans-serif;padding:6px 9px;border-radius:7px}
+.ad__body{position:absolute;right:0;left:0;bottom:0;padding:14px 16px;text-align:right}
+.ad__name{display:block;text-align:right;font:800 clamp(18px,4.4vw,28px)/1.15 "Cairo",sans-serif;margin:0 0 3px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.ad__sub{display:block;text-align:right;font:600 12px/1.5 "Cairo",sans-serif;color:#F4E7D8;margin:0 0 9px}
 .ad__off{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;font:800 11.5px/1 "Cairo",sans-serif;padding:9px 12px;border-radius:11px}
 .ad__off::after{content:"‹";font-size:14px}
 .tick{max-width:1180px;margin:14px auto 0;padding:0 16px}

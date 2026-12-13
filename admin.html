@@ -218,7 +218,10 @@
   var A=window.WASALHA, DB=A.DB, CFG=A.CFG, ST=A.STATUS;
   var panel=document.getElementById('storesPanel');
   if(A && A.onChange) A.onChange(function(){ if(panel && panel.style.display==='block') render(); });
-  document.getElementById('openStores').addEventListener('click',function(){panel.style.display='block';render();A.sync(function(){render();});});
+  document.getElementById('openStores').addEventListener('click',function(){
+    panel.style.display='block';render();
+    if(A.loadFirebase){A.loadFirebase(function(){A.sync(function(){render();});});} else {A.sync(function(){render();});}
+  });
   document.getElementById('closeStores').addEventListener('click',function(){panel.style.display='none';});
   function money(n){return A.money(n);}
   function month(){return new Date().toISOString().slice(0,7);}

@@ -338,8 +338,10 @@
   function subscribe() {
     var ch = CFG.channels || {};
     if (!ch.base || !ch.orders) return;
+    // قناة المحل نفسه (اسم طويل عشوائي مشتق من uid) — مش القناة العامة
+    var topic = "wasalha-kz-o-" + String(storeId || "").toLowerCase();
     try {
-      var es = new EventSource(ch.base + "/" + ch.orders + "/sse");
+      var es = new EventSource(ch.base + "/" + topic + "/sse");
       es.onmessage = function (ev) {
         try {
           var d = JSON.parse(ev.data);

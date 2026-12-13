@@ -57,9 +57,15 @@
   function sync(cb) {
     if (!ready) { if (cb) cb(false); return; }
     var jobs = [];
+    // مستند المحل نفسه (مسموح لصاحبه) — الأولوية دي عشان القواعد بتسمح بيه بس
+    var u = auth && auth.currentUser;
+    if (u) jobs.push(ref("merchants", "list", u.uid).get().then(function (d) {
+      if (d.exists) cache.stores[u.uid] = d.data();
+    }).catch(function () {}));
+    // قائمة كل المحلات — للأدمن بس، لو اترفضت بنكمل عادي
     jobs.push(ref("merchants", "list").get().then(function (snap) {
       snap.forEach(function (d) { cache.stores[d.id] = d.data(); });
-    }));
+    }).catch(function () {}));
     jobs.push(ref("orders", "list").orderBy("createdAt", "desc").limit(300).get().then(function (snap) {
       var a = []; snap.forEach(function (d) { a.push(Object.assign({ id: d.id }, d.data())); });
       cache.orders = a;

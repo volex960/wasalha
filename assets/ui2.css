@@ -141,3 +141,12 @@ a.store{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;b
 a.store .store__ph{width:100%;aspect-ratio:16/9;display:grid;place-items:center;font-size:44px}
 a.store .store__ph img{width:100%;height:100%;object-fit:cover}
 a.store .store__body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-width:0}
+
+/* هيرو الديسكتوب: عمود نص مرتب بدل ما الكلام يتلخبط مع مربع البحث */
+@media(min-width:900px){
+  .hero{max-width:1180px;margin:20px auto 6px;padding:36px 40px 34px;border-radius:26px}
+  .hero h1{max-width:720px;font-size:38px}
+  .hero p{max-width:600px;color:#FFEEDF;font-size:15px;line-height:1.8}
+  .hero .search{max-width:560px;margin-top:18px}
+  .hero__eyebrow{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);color:#FFF3E8}
+}

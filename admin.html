@@ -212,12 +212,13 @@
   </div>
 </div>
 <script src="assets/config.js?v=2"></script>
-<script src="assets/store-lib.js?v=1"></script>
+<script src="assets/store-lib.js?v=3"></script>
 <script>
 (function(){
   var A=window.WASALHA, DB=A.DB, CFG=A.CFG, ST=A.STATUS;
   var panel=document.getElementById('storesPanel');
-  document.getElementById('openStores').addEventListener('click',function(){panel.style.display='block';render();});
+  if(A && A.onChange) A.onChange(function(){ if(panel && panel.style.display==='block') render(); });
+  document.getElementById('openStores').addEventListener('click',function(){panel.style.display='block';render();A.sync(function(){render();});});
   document.getElementById('closeStores').addEventListener('click',function(){panel.style.display='none';});
   function money(n){return A.money(n);}
   function month(){return new Date().toISOString().slice(0,7);}

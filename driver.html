@@ -181,7 +181,7 @@ a.nav{background:#EFF6FB;color:var(--blue);border-color:#CFE4F3}
     watchId = navigator.geolocation.watchPosition(function (pos) {
       lastPos = pos;
       var now = Date.now();
-      if (now - lastSent > 25000) { lastSent = now; pushLoc(pos); }
+      if (now - lastSent > 12000) { lastSent = now; pushLoc(pos); }
       document.getElementById("locMsg").textContent = "بيشارك موقعك — العميل شايفك على الخريطة.";
     }, function (e) {
       document.getElementById("locMsg").textContent = "مش قادر أوصل للموقع. اتأكد إن إذن الموقع مسموح للمتصفح.";

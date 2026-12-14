@@ -54,9 +54,151 @@
   }
 
 
+
+  /* ---------- جلسة دخول REST (تشتغل لو الـSDK اتعطل أو الشبكة بطيئة) ---------- */
+  var SESS_KEY = "wasalha_sess_v1", authCbs = [];
+  function sessGet() { try { return JSON.parse(localStorage.getItem(SESS_KEY) || "null"); } catch (e) { return null; } }
+  function sessSet(v) { try { localStorage.setItem(SESS_KEY, JSON.stringify(v)); } catch (e) {} }
+  function sessClear() { try { localStorage.removeItem(SESS_KEY); } catch (e) {} }
+  function sessUser() {
+    var s = sessGet();
+    if (!s || !s.uid) return null;
+    return { uid: s.uid, email: s.email || "", providerData: [{ providerId: "password" }],
+      getIdToken: function () { return sessToken(); } };
+  }
+  function sessToken() {
+    var s = sessGet();
+    if (!s) return Promise.resolve("");
+    if (s.idToken && Date.now() < (s.exp || 0) - 60000) return Promise.resolve(s.idToken);
+    if (!s.refreshToken) return Promise.resolve(s.idToken || "");
+    return fetch("https://securetoken.googleapis.com/v1/token?key=" + FB.apiKey, {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(s.refreshToken)
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.id_token) return "";
+      s.idToken = j.id_token; s.refreshToken = j.refresh_token || s.refreshToken;
+      s.exp = Date.now() + Number(j.expires_in || 3600) * 1000; sessSet(s);
+      return s.idToken;
+    }).catch(function () { return ""; });
+  }
+  function fbCode(j) {
+    var m = (j && j.error && j.error.message) || "";
+    return m.toLowerCase().replace(/_/g, "-");
+  }
+  function restAuth(kind, body) {
+    return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + kind + "?key=" + FB.apiKey, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+  function restSignIn(email, pw) {
+    return restAuth("signInWithPassword", { email: email, password: pw, returnSecureToken: true }).then(function (res) {
+      if (!res.ok) { var e = new Error((res.j && res.j.error && res.j.error.message) || "auth-failed"); e.code = fbCode(res.j); throw e; }
+      sessSet({ uid: res.j.localId, email: res.j.email, idToken: res.j.idToken, refreshToken: res.j.refreshToken,
+        exp: Date.now() + Number(res.j.expiresIn || 3600) * 1000 });
+      fireAuth();
+      return { user: sessUser() };
+    });
+  }
+  function restSignUp(email, pw) {
+    return restAuth("signUp", { email: email, password: pw, returnSecureToken: true }).then(function (res) {
+      if (!res.ok) { var e = new Error((res.j && res.j.error && res.j.error.message) || "auth-failed"); e.code = fbCode(res.j); throw e; }
+      sessSet({ uid: res.j.localId, email: res.j.email, idToken: res.j.idToken, refreshToken: res.j.refreshToken,
+        exp: Date.now() + Number(res.j.expiresIn || 3600) * 1000 });
+      fireAuth();
+      return { user: sessUser() };
+    });
+  }
+  function restReset(email) {
+    return restAuth("sendOobCode", { requestType: "PASSWORD_RESET", email: email }).then(function (res) {
+      if (!res.ok) { var e = new Error((res.j && res.j.error && res.j.error.message) || "reset-failed"); e.code = fbCode(res.j); throw e; }
+      return true;
+    });
+  }
+  function fireAuth() {
+    var u = curUser();
+    authCbs.forEach(function (cb) { try { cb(u); } catch (e) {} });
+  }
+  function withTimeout(p, ms) {
+    return new Promise(function (res, rej) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; var e = new Error("timeout"); e.__timeout = true; rej(e); } }, ms);
+      p.then(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } },
+             function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+    });
+  }
+  function curUser() { return sessUser() || (auth && auth.currentUser) || null; }
+
+  var authShim = {
+    get currentUser() { return curUser(); },
+    onAuthStateChanged: function (cb) {
+      authCbs.push(cb);
+      if (ready && auth) {
+        try {
+          auth.onAuthStateChanged(function (u) { if (!sessGet()) cb(u); }, function () {});
+        } catch (e) {}
+      }
+      var u0 = curUser();
+      setTimeout(function () { if (!sessGet() || u0) cb(u0); }, 0);
+      return function () {};
+    },
+    signInWithEmailAndPassword: function (em, pw) {
+      if (ready && auth) {
+        return withTimeout(auth.signInWithEmailAndPassword(em, pw), 6000).catch(function (e) {
+          if (e && e.__timeout) return restSignIn(em, pw);
+          throw e;
+        });
+      }
+      return restSignIn(em, pw);
+    },
+    createUserWithEmailAndPassword: function (em, pw) {
+      if (ready && auth) {
+        return withTimeout(auth.createUserWithEmailAndPassword(em, pw), 6000).catch(function (e) {
+          if (e && e.__timeout) return restSignUp(em, pw);
+          throw e;
+        });
+      }
+      return restSignUp(em, pw);
+    },
+    sendPasswordResetEmail: function (em) {
+      if (ready && auth) {
+        return withTimeout(auth.sendPasswordResetEmail(em, { url: location.origin + location.pathname }), 6000).catch(function (e) {
+          if (e && e.__timeout) return restReset(em);
+          throw e;
+        });
+      }
+      return restReset(em);
+    },
+    signOut: function () {
+      sessClear();
+      fireAuth();
+      if (ready && auth) return auth.signOut().catch(function () {});
+      return Promise.resolve();
+    },
+    signInWithPopup: function (p) {
+      if (ready && auth) return auth.signInWithPopup(p);
+      var e = new Error("الدخول بجوجل مش متاح دلوقتي — استخدم الإيميل وكلمة السر.");
+      e.code = "auth/unavailable";
+      return Promise.reject(e);
+    },
+    signInWithRedirect: function (p) {
+      if (ready && auth) return auth.signInWithRedirect(p);
+      return Promise.reject(new Error("auth/unavailable"));
+    },
+    getRedirectResult: function () {
+      if (ready && auth) return auth.getRedirectResult();
+      return Promise.resolve(null);
+    },
+    GoogleAuthProvider: function () {
+      if (ready && auth && w.firebase && w.firebase.auth && w.firebase.auth.GoogleAuthProvider) return new w.firebase.auth.GoogleAuthProvider();
+      return null;
+    }
+  };
+
   /* ---------- طبقة REST: بتشتغل حتى لو الـSDK مش قادر يوصل للـFirestore ---------- */
   var PROJECT = FB.projectId;
   function tok() {
+    var ss = sessGet();
+    if (ss && ss.uid) return sessToken();
     var u = auth && auth.currentUser;
     if (!u) return Promise.resolve('');
     return u.getIdToken().catch(function () { return ''; });
@@ -146,7 +288,7 @@
   /* ---------- تحميل كاش + مستمعين لحظيين ---------- */
   function sync(cb) {
     if (!ready) { if (cb) cb(false); return; }
-    var u = auth && auth.currentUser;
+    var u = curUser();
     var ADMIN = ((CFG.admin || {}).uid) || "";
     var finished = false;
     function finish(okFlag) {
@@ -315,7 +457,8 @@
     FB: FB, CFG: CFG, DB: DB, STATUS: STATUS, cache: cache,
     money: money, periodSummary: periodSummary, matchCatalog: matchCatalog,
     init: init, sync: sync, onChange: onChange, seedCatalog: seedCatalog,
-    auth: function () { return auth; },
+    auth: function () { return authShim; },
+    curUser: curUser, session: { get: sessGet, clear: sessClear },
     ready: function () { return ready; },
     loadFirebase: function (cb) { init().then(function (ok) { if (ok && auth) { try { seedCatalog(); } catch (e) {} } cb(ok); }); }
   };

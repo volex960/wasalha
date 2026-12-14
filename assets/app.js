@@ -222,24 +222,45 @@
   }
 
   // منيو صاحب المحل (لو عدّله من لوحته) — بيتحفظ في wasalha/shops/items/{storeId}.__menu
-  function loadMenuOverride(storeId, cb) {
+  function loadStoreDoc(storeId, cb) {
     var base = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
       '/databases/(default)/documents/wasalha/';
     fetch(base + 'shops/items/' + encodeURIComponent(storeId) + '?key=' + FS.key)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        var f = d && d.fields && d.fields.__menu;
-        if (!f || !f.stringValue) return cb(null);
-        var m = null; try { m = JSON.parse(f.stringValue); } catch (e) { m = null; }
-        cb(m && m.length ? m : null);
-      }).catch(function () { cb(null); });
+        var f = d && d.fields;
+        var m = null;
+        try { if (f && f.__menu && f.__menu.stringValue) { m = JSON.parse(f.__menu.stringValue); } } catch (e) { m = null; }
+        // المخزون: كل مفتاح تاني في المستند هو اسم صنف وقيمته { qty, available }
+        var stock = {};
+        if (f) Object.keys(f).forEach(function (k) {
+          if (k === "__menu") return;
+          var mv = f[k] && f[k].mapValue && f[k].mapValue.fields;
+          if (!mv) return;
+          stock[k] = {
+            qty: mv.qty ? Number(mv.qty.integerValue || mv.qty.doubleValue || 0) : null,
+            available: mv.available ? !!(mv.available.booleanValue) : true
+          };
+        });
+        cb(m && m.length ? m : null, stock);
+      }).catch(function () { cb(null, null); });
+  }
+
+  function soldOut(s, item) {
+    var st = s.__stock && s.__stock[item.n];
+    if (!st) return false;
+    if (st.available === false) return true;
+    return typeof st.qty === "number" && st.qty <= 0;
   }
 
   function viewStore(s) {
     if (!s.__menuTried) {
       s.__menuTried = true;
-      loadMenuOverride(s.id, function (m) {
-        if (m) { s.menu = m; s.menuNote = s.menuNote || 'المحل'; render(); }
+      loadStoreDoc(s.id, function (m, stock) {
+        var changed = false;
+        if (m) { s.menu = m; s.menuNote = s.menuNote || 'المحل'; changed = true; }
+        if (stock) { s.__stock = stock; changed = true; }
+        if (changed) render();
       });
     }
     var inCart = cart.storeId === s.id;
@@ -253,7 +274,10 @@
               var line = null;
               cart.lines.forEach(function (l) { if (l.key.indexOf(s.id + '|' + item.n + '|') === 0) line = l; });
               var ctrl;
-              if (item.v) {
+              var out = soldOut(s, item);
+              if (out) {
+                ctrl = '<span class="soldout">خلص</span>';
+              } else if (item.v) {
                 ctrl = item.v.map(function (v) {
                   var key = s.id + '|' + item.n + '|' + v.l;
                   var qty = 0; cart.lines.forEach(function (l) { if (l.key === key) qty = l.qty; });
@@ -265,7 +289,7 @@
                   ? '<span class="stepper"><button data-qty="' + esc(line.key) + '" data-d="1" aria-label="زيادة">+</button><span>' + line.qty + '</span><button data-qty="' + esc(line.key) + '" data-d="-1" aria-label="تقليل">−</button></span>'
                   : '<button class="add" data-add="' + esc(item.n) + '" data-p="' + (hasPrice(item.p) ? item.p : '') + '" aria-label="أضف">+</button>';
               }
-              return '<div class="item"><div class="item__body"><div class="item__name">' + esc(item.n) + '</div>' +
+              return '<div class="item' + (out ? " item--out" : "") + '"><div class="item__body"><div class="item__name">' + esc(item.n) + '</div>' +
                 (item.d ? '<div class="item__desc">' + esc(item.d) + '</div>' : '') + '</div>' +
                 '<div class="item__side">' + (item.v ? '' : priceHtml(item.p)) + ctrl + '</div></div>';
             }).join('') + '</section>';

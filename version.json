@@ -1,6 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.0.1",
+  "versionCode": 3,
+  "versionName": "1.0.2",
+  "build": "2026-12-14T08:45:00Z",
   "apkUrl": "https://volex960.github.io/wasalha/assets/wasalha-1.0.1.apk",
-  "notes": "اللوجو الجديد + شاشة البداية + تحديث تلقائي للمحتوى"
+  "notes": "صور المحلات + إصلاح زر الموقع + تحديث تلقائي"
 }

@@ -13,6 +13,8 @@
   .auth-card p.sub{color:#6B6257;font-size:13.5px;margin:0 0 18px}
   .fld{margin-bottom:12px}
   .fld label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#3B3630}
+  .fld select{width:100%;padding:13px 14px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;background:#FDFBF7;appearance:none}
+  .fld select:focus{outline:2px solid #FF6E01;outline-offset:1px;border-color:#FF6E01}
   .fld input{width:100%;padding:13px 14px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;background:#FDFBF7}
   .fld input:focus{outline:2px solid #FF6E01;outline-offset:1px;border-color:#FF6E01}
   .fld small{display:block;color:#8A8074;font-size:11.5px;margin-top:5px}
@@ -51,6 +53,10 @@
     <form id="signupForm" autocomplete="on">
       <div class="fld"><label for="sname">اسم المحل</label>
         <input id="sname" name="sname" required placeholder="مثال: مطعم الدمشقي" autocomplete="organization"></div>
+      <div class="fld"><label for="scat">محلك في قائمة وصلها</label>
+        <select id="scat"><option value="">— محل جديد / مش في القائمة —</option></select>
+        <small>اختار محلك من محلات كفر الزيات عشان منيوك وأسعارك تظهر للعملاء وتقدر تديرها من هنا.</small></div>
+
       <div class="fld"><label for="suser">اسم المستخدم</label>
         <input id="suser" name="suser" required placeholder="wasalha_store" autocomplete="username"><small>حروف إنجليزي أو أرقام، من غير مسافات</small></div>
       <div class="fld"><label for="semail">الإيميل</label>
@@ -91,6 +97,10 @@
     <p class="sub">حساب جوجل اتسجل. باقي اسم المحل واسم المستخدم.</p>
     <form id="completeForm">
       <div class="fld"><label for="cname">اسم المحل</label><input id="cname" required></div>
+      <div class="fld"><label for="scat">محلك في قائمة وصلها</label>
+        <select id="ccat"><option value="">— محل جديد / مش في القائمة —</option></select>
+        <small>اختار محلك من محلات كفر الزيات عشان منيوك وأسعارك تظهر للعملاء وتقدر تديرها من هنا.</small></div>
+
       <div class="fld"><label for="cuser">اسم المستخدم</label><input id="cuser" required></div>
       <button class="btn-main" type="submit">خلّص التسجيل</button>
     </form>
@@ -108,7 +118,7 @@
 
 <script src="assets/config.js?v=7"></script>
 <script src="assets/catalog.js?v=11"></script>
-<script src="assets/store-lib.js?v=13"></script>
+<script src="assets/store-lib.js?v=14"></script>
 <script>
 (function () {
   var A = window.WASALHA, DB = A.DB, auth = null;
@@ -139,6 +149,25 @@
     for (var id in all) if (id !== exceptId && (all[id].username || "").toLowerCase() === name.toLowerCase()) return true;
     return false;
   }
+  var CAT_LABEL = { restaurants: "مطاعم", cafes: "كافيهات", sweets: "حلويات", markets: "سوبر ماركت",
+    pharmacies: "صيدليات", butcher: "جزارة", poultry: "دواجن", produce: "خضار وفاكهة", retail: "متاجر" };
+
+  function fillStoreSelect(sel) {
+    if (!sel) return;
+    var all = (window.WASALHA_STORES || []).slice().sort(function (a, b) {
+      return (CAT_LABEL[a.cat] || "").localeCompare(CAT_LABEL[b.cat] || "", "ar") || a.name.localeCompare(b.name, "ar");
+    });
+    var groups = {};
+    all.forEach(function (st) { (groups[st.cat] = groups[st.cat] || []).push(st); });
+    var html = '<option value="">— محل جديد / مش في القائمة —</option>';
+    Object.keys(groups).forEach(function (c) {
+      html += '<optgroup label="' + (CAT_LABEL[c] || c) + '">';
+      groups[c].forEach(function (st) { html += '<option value="' + st.id + '">' + st.name + '</option>'; });
+      html += '</optgroup>';
+    });
+    sel.innerHTML = html;
+  }
+
   function goDash() { location.href = "dashboard.html"; }
   function showPending(s) {
     $("signupCard").style.display = "none"; $("loginCard").style.display = "none";
@@ -153,7 +182,7 @@
     if (s.status === "approved") goDash(); else showPending(s);
   }
 
-  function createStore(user, name, username) {
+  function createStore(user, name, username, catId) {
     var s = {
       id: user.uid,
       name: name.trim(),
@@ -161,13 +190,18 @@
       email: user.email || "",
       provider: (user.providerData[0] || {}).providerId || "password",
       status: "pending",
-      catalogId: A.matchCatalog(name) || null,
+      catalogId: catId || A.matchCatalog(name) || null,
       createdAt: new Date().toISOString(),
       commission_percent: (A.CFG.commission_percent || 5)
     };
     DB.saveStore(s);
     showPending(s);
   }
+
+  fillStoreSelect($("scat")); fillStoreSelect($("ccat"));
+  if ($("scat")) $("scat").addEventListener("change", function () {
+    if (this.value) { var t = (this.selectedOptions[0].textContent || "").trim(); if (!$("sname").value.trim()) $("sname").value = t; }
+  });
 
   A.loadFirebase(function (ready) {
     if (!ready) { err("تعذر تحميل خدمة الحسابات. اتأكد من النت وجرب تاني."); return; }
@@ -186,6 +220,8 @@
       ev.preventDefault(); clearMsg();
       var name = $("sname").value.trim(), user = $("suser").value.trim(),
           em = $("semail").value.trim(), pw = $("spass").value;
+      var catId = ($("scat").value || "");
+      if (catId && name.length < 2) { name = ($("scat").selectedOptions[0].textContent || "").trim(); $("sname").value = name; }
       if (name.length < 2) return err("اكتب اسم المحل.");
       if (storeNameTaken(name)) return err("فيه محل مسجل بنفس الاسم. لو ده محلك، كلّمنا.");
       if (!/^[A-Za-z0-9._-]{3,}$/.test(user)) return err("اسم المستخدم: حروف إنجليزي أو أرقام، ٣ حروف على الأقل.");
@@ -193,7 +229,7 @@
       if (pw.length < 6) return err("كلمة السر ٦ حروف على الأقل.");
       $("signupBtn").disabled = true;
       auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
-        createStore(cred.user, name, user);
+        createStore(cred.user, name, user, catId);
       }).catch(function (e) { err(friendly(e)); }).then(function () { $("signupBtn").disabled = false; });
     });
 
@@ -212,9 +248,11 @@
     $("completeForm").addEventListener("submit", function (ev) {
       ev.preventDefault(); clearMsg();
       var name = $("cname").value.trim(), user = $("cuser").value.trim();
+      var catId = ($("ccat").value || "");
+      if (catId && name.length < 2) { name = ($("ccat").selectedOptions[0].textContent || "").trim(); $("cname").value = name; }
       if (storeNameTaken(name)) return err("فيه محل مسجل بنفس الاسم.");
       if (userTaken(user)) return err("اسم المستخدم محجوز، جرّب غيره.");
-      createStore(auth.currentUser, name, user);
+      createStore(auth.currentUser, name, user, catId);
     });
 
     $("loginForm").addEventListener("submit", function (ev) {

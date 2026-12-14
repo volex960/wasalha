@@ -272,11 +272,15 @@
       return r.body.filter(function (x) { return x.document; }).map(function (x) { return docToObj(x.document); }).filter(Boolean);
     });
   }
+  function maskPath(k) {
+    // أسماء حقول فيها عربي أو مسافات أو | لازم تتحاط بعلامات تنصيص في updateMask
+    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : '`' + String(k).replace(/`/g, '') + '`';
+  }
   function rPatch(path, obj, merge) {
     var fields = {};
     Object.keys(obj).forEach(function (k) { if (obj[k] !== undefined) fields[k] = toFsVal(obj[k]); });
     var extra = '';
-    if (merge !== false) extra = '&' + Object.keys(fields).map(function (k) { return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+    if (merge !== false) extra = '&' + Object.keys(fields).map(function (k) { return 'updateMask.fieldPaths=' + encodeURIComponent(maskPath(k)); }).join('&');
     return rcall(rurl(path, extra), { method: 'PATCH', body: JSON.stringify({ fields: fields }) }).then(function (r) { return r.status === 200; });
   }
   function rCreate(path, id, obj) {

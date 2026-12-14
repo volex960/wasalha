@@ -494,7 +494,16 @@
   });
   document.getElementById("bindSave").addEventListener("click", function () {
     var v = document.getElementById("bindSel").value;
-    if (!v) return toast("اختار محلك من القائمة الأول");
+    if (!v) {
+      // فك الربط: المحل يرججع يشتغل بكوده القديم
+      store.catalogId = null;
+      orderKey = storeId;
+      DB.saveStore(store);
+      document.getElementById("bindCard").style.display = "none";
+      document.getElementById("bindBtn").textContent = "ربط المحل";
+      renderAll();
+      return toast("اتفك ربط المحل — مش هيظهر منيو الكتالوج");
+    }
     store.catalogId = v;
     orderKey = v;
     DB.saveStore(store);

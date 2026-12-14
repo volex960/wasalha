@@ -244,9 +244,33 @@ h1{font-size:19px;margin:0 0 4px}
     if (!code) return;
     document.getElementById("codeIn").value = code;
     document.getElementById("askCard").classList.add("hide");
-    T.watchTrack(code, render);
+    // قراءة مباشرة من Firestore REST (أسرع وأثبت من SDK على الشبكات البطيئة)
+    var REST = "https://firestore.googleapis.com/v1/projects/wasalha-app-eg/databases/(default)/documents/wasalha/track/list/";
+    var KEY = "AIzaSyAKYn7QyEk2L6fkuzIzVQvU_44nLwH4c6g";
+    function val(f) {
+      if (!f) return null;
+      if (f.stringValue !== undefined) return f.stringValue;
+      if (f.doubleValue !== undefined) return f.doubleValue;
+      if (f.integerValue !== undefined) return Number(f.integerValue);
+      if (f.booleanValue !== undefined) return f.booleanValue;
+      if (f.timestampValue !== undefined) return f.timestampValue;
+      return null;
+    }
+    function restOnce() {
+      return fetch(REST + encodeURIComponent(code) + "?key=" + KEY, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.fields) { render(null); return; }
+          var o = {};
+          Object.keys(d.fields).forEach(function (k) { o[k] = val(d.fields[k]); });
+          render(o);
+        })
+        .catch(function () {});
+    }
+    restOnce();
+    try { T.watchTrack(code, render); } catch (e) {}
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(function () { T.track(code).then(render); }, 20000);
+    pollTimer = setInterval(restOnce, 12000);
     history.replaceState(null, "", "track.html?code=" + encodeURIComponent(code));
   }
 

@@ -103,7 +103,20 @@ a.nav{background:#EFF6FB;color:var(--blue);border-color:#CFE4F3}
 <script src="assets/tracklib.js?v=2"></script>
 <script>
 (function () {
-  var T = window.WASALHA_TRACK;
+  // لو مكتبة التتبع اتأخرت أو فشل تحميلها، بنستنى ونحاول تاني بدل ما الصفحة تفضل فاضية
+  var __tries = 0;
+  function __boot() {
+    if (!window.WASALHA_TRACK) {
+      if (++__tries > 24) {
+        var m = document.getElementById('askMsg');
+        if (m) m.textContent = 'مش قادر أحمل بيانات التتبع — حدّث الصفحة.';
+        return;
+      }
+      return setTimeout(__boot, 250);
+    }
+    run(window.WASALHA_TRACK);
+  }
+  function run(T) {
   var ST = { new: { t: "طلب جديد", c: "#C2410C" }, preparing: { t: "بيتجهز", c: "#B45309" }, onway: { t: "في الطريق", c: "#0369A1" }, delivered: { t: "اتسلّم", c: "#15803D" }, canceled: { t: "ملغي", c: "#B91C1C" } };
   var NEXT = { new: { to: "preparing", label: "قبلت الطلب — بيجهز" }, preparing: { to: "onway", label: "استلمت الطلب وطلعت" }, onway: { to: "delivered", label: "تم التسليم ✅" } };
   var $ = function (s) { return document.querySelector(s); };
@@ -214,6 +227,8 @@ a.nav{background:#EFF6FB;color:var(--blue);border-color:#CFE4F3}
     T.watchTask(taskId, render);
     setInterval(function () { if (watchId != null && lastPos) pushLoc(lastPos); }, 60000);
   }
+}
+  __boot();
 })();
 </script>
 <script src="assets/update.js?v=1"></script>

@@ -429,7 +429,7 @@
   };
   function money(n) {
     var cur = (CFG.currency || {}).symbol || "ج.م";
-    return Math.round(Number(n) || 0).toLocaleString("ar-EG") + " " + cur;
+    return Math.round(Number(n) || 0).toLocaleString("en-US") + " " + cur;
   }
   function periodSummary(orders, days) {
     var since = Date.now() - (days || 30) * 864e5;

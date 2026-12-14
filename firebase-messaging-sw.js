@@ -89,11 +89,9 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () { return caches.match(req).then(function (m) { return m || caches.match('index.html'); }); }));
     return;
   }
-  e.respondWith(caches.match(req).then(function (hit) {
-    var net = fetch(req).then(function (r) {
-      if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, cp); }); }
-      return r;
-    }).catch(function () { return hit; });
-    return hit || net;
-  }));
+  // الملفات: من الشبكة الأول (عشان أي تحديث يوصل)، والكاش احتياطي لما النت يقطع
+  e.respondWith(fetch(req).then(function (r) {
+    if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, cp); }); }
+    return r;
+  }).catch(function () { return caches.match(req); }));
 });

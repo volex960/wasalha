@@ -16,6 +16,12 @@
     });
   }
   function money(n) { return Number(n).toLocaleString('en-US') + ' ج.م'; }
+  function hasPrice(p) { return p !== null && p !== undefined && p !== '' && !isNaN(Number(p)) && Number(p) > 0; }
+  function priceHtml(p) {
+    return hasPrice(p)
+      ? '<span class="price">' + money(p) + '</span>'
+      : '<span class="price price--ask">السعر عند المحل</span>';
+  }
   function store(id) { return STORES.filter(function (s) { return s.id === id; })[0] || null; }
   function catName(id) { var c = CATEGORIES.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
   function load(key, fallback) {
@@ -231,17 +237,17 @@
                 ctrl = item.v.map(function (v) {
                   var key = s.id + '|' + item.n + '|' + v.l;
                   var qty = 0; cart.lines.forEach(function (l) { if (l.key === key) qty = l.qty; });
-                  return '<button class="btn btn--ghost" style="padding:7px 10px;font-size:13px" data-add="' + esc(item.n) + '" data-v="' + esc(v.l) + '" data-p="' + v.p + '">' +
-                    esc(v.l) + ' ' + money(v.p) + (qty ? ' · ' + qty : '') + '</button>';
+                  return '<button class="btn btn--ghost" style="padding:7px 10px;font-size:13px" data-add="' + esc(item.n) + '" data-v="' + esc(v.l) + '" data-p="' + (hasPrice(v.p) ? v.p : '') + '">' +
+                    esc(v.l) + (hasPrice(v.p) ? ' ' + money(v.p) : '') + (qty ? ' · ' + qty : '') + '</button>';
                 }).join(' ');
               } else {
                 ctrl = inCart && line
                   ? '<span class="stepper"><button data-qty="' + esc(line.key) + '" data-d="1" aria-label="زيادة">+</button><span>' + line.qty + '</span><button data-qty="' + esc(line.key) + '" data-d="-1" aria-label="تقليل">−</button></span>'
-                  : '<button class="add" data-add="' + esc(item.n) + '" data-p="' + item.p + '" aria-label="أضف">+</button>';
+                  : '<button class="add" data-add="' + esc(item.n) + '" data-p="' + (hasPrice(item.p) ? item.p : '') + '" aria-label="أضف">+</button>';
               }
               return '<div class="item"><div class="item__body"><div class="item__name">' + esc(item.n) + '</div>' +
                 (item.d ? '<div class="item__desc">' + esc(item.d) + '</div>' : '') + '</div>' +
-                '<div class="item__side">' + (item.v ? '' : '<span class="price">' + money(item.p) + '</span>') + ctrl + '</div></div>';
+                '<div class="item__side">' + (item.v ? '' : priceHtml(item.p)) + ctrl + '</div></div>';
             }).join('') + '</section>';
         }).join('');
     } else {
@@ -280,7 +286,8 @@
 
     Array.prototype.forEach.call(app.querySelectorAll('[data-add]'), function (b) {
       b.addEventListener('click', function () {
-        var name = b.getAttribute('data-add'), v = b.getAttribute('data-v'), p = +b.getAttribute('data-p');
+        var name = b.getAttribute('data-add'), v = b.getAttribute('data-v'), pRaw = b.getAttribute('data-p');
+        var p = (pRaw === null || pRaw === '' || pRaw === 'null' || isNaN(Number(pRaw))) ? null : Number(pRaw);
         var item = { n: name, p: p };
         if (v) { var grp = null; s.menu.forEach(function (g) { g.items.forEach(function (i) { if (i.n === name) grp = i; }); }); addLine(s, grp || item, { l: v, p: p }); }
         else addLine(s, item, null);
@@ -400,13 +407,13 @@
       return;
     }
     var s = store(cart.storeId);
-    var hasCustom = cart.lines.some(function (l) { return l.custom; });
+    var hasCustom = cart.lines.some(function (l) { return l.custom || !hasPrice(l.price); });
     var lines = cart.lines.map(function (l) {
       return '<div class="line"><div class="line__b"><div class="line__n">' + esc(l.name) + '</div>' +
         (l.variant ? '<div class="line__v">' + esc(l.variant) + '</div>' : '') +
-        (l.price ? '' : '<div class="line__v">السعر يتأكد من المحل</div>') + '</div>' +
+        (hasPrice(l.price) ? '' : '<div class="line__v">السعر يتأكد من المحل</div>') + '</div>' +
         '<span class="stepper"><button data-qty="' + esc(l.key) + '" data-d="1">+</button><span>' + l.qty + '</span><button data-qty="' + esc(l.key) + '" data-d="-1">−</button></span>' +
-        '<div class="line__p">' + (l.price ? money(l.price * l.qty) : '—') + '</div></div>';
+        '<div class="line__p">' + (hasPrice(l.price) ? money(l.price * l.qty) : '—') + '</div></div>';
     }).join('');
 
     app.innerHTML =
@@ -508,7 +515,7 @@
     var fee = deliveryFee(s);
     var no = 'WS-' + Date.now().toString(36).toUpperCase().slice(-5);
     var linesTxt = cart.lines.map(function (l) {
-      return l.qty + ' × ' + l.name + (l.variant ? ' (' + l.variant + ')' : '') + ' — ' + (l.price ? money(l.price * l.qty) : 'السعر يتأكد');
+      return l.qty + ' × ' + l.name + (l.variant ? ' (' + l.variant + ')' : '') + ' — ' + (hasPrice(l.price) ? money(l.price * l.qty) : 'السعر يتأكد');
     }).join('\n');
     var text = 'طلب جديد من «وصلها»\nرقم الطلب: ' + no +
       '\nالمحل: ' + s.name +
@@ -778,7 +785,7 @@
     var s = store(cart.storeId);
     cartBarHost.innerHTML = '<div class="cartbar" role="button" tabindex="0" id="cartbarBtn">' +
       '<div class="cartbar__l"><span class="cartbar__n">' + esc(s ? s.name : '') + '</span>' +
-      '<span class="cartbar__t">' + n + ' صنف · ' + money(cartTotal()) + '</span></div>' +
+      '<span class="cartbar__t">' + n + ' صنف · ' + (cartTotal() > 0 ? money(cartTotal()) : 'السعر عند المحل') + '</span></div>' +
       '<div class="cartbar__go">إتمام الطلب ‹</div></div>';
     var b = $('#cartbarBtn');
     b.addEventListener('click', function () { location.hash = '#/cart'; });

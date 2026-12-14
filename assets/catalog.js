@@ -22,7 +22,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/rezzo.jpg"
  },
  {
   "id": "mix-crepe",
@@ -1061,7 +1062,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/khat3am.jpg"
  },
  {
   "id": "alfhat",
@@ -1733,7 +1735,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/mshwyat-abw-mhmd.jpg"
  },
  {
   "id": "alsad",
@@ -1898,7 +1901,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/alsad.jpg"
  },
  {
   "id": "wlah",
@@ -2011,7 +2015,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/wlah.jpg"
  },
  {
   "id": "bshndy",
@@ -2032,7 +2037,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/bshndy.jpg"
  },
  {
   "id": "papa-abdh",
@@ -2053,7 +2059,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/papa-abdh.jpg"
  },
  {
   "id": "mshwyat",
@@ -2320,7 +2327,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/ice-roll.jpg"
  },
  {
   "id": "latino-cafe",
@@ -3416,7 +3424,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/latino-cafe.jpg"
  },
  {
   "id": "bellissimo-coffee",
@@ -3574,7 +3583,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/bellissimo-coffee.jpg"
  },
  {
   "id": "wade3",
@@ -3672,7 +3682,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-hanky.jpg"
  },
  {
   "id": "alkbabgi",
@@ -3696,7 +3707,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-alkbabgi.jpg"
  },
  {
   "id": "manshawy",
@@ -3719,7 +3731,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-manshawy.jpg"
  },
  {
   "id": "diberky",
@@ -3742,7 +3755,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-diberky.jpg"
  },
  {
   "id": "swidan",
@@ -3765,7 +3779,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-swidan.jpg"
  },
  {
   "id": "heikal",
@@ -3788,7 +3803,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-heikal.jpg"
  },
  {
   "id": "roumany",
@@ -3811,7 +3827,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-roumany.jpg"
  },
  {
   "id": "shaimaa",
@@ -3834,7 +3851,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-shaimaa.jpg"
  },
  {
   "id": "gessraha",
@@ -3857,7 +3875,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-gessraha.jpg"
  },
  {
   "id": "galaa",
@@ -3880,7 +3899,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-galaa.jpg"
  },
  {
   "id": "nawasany",
@@ -3903,7 +3923,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-nawasany.jpg"
  },
  {
   "id": "etman",
@@ -3926,7 +3947,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-etman.jpg"
  },
  {
   "id": "horreya",
@@ -3949,7 +3971,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-horreya.jpg"
  },
  {
   "id": "rabab",
@@ -3972,7 +3995,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-rabab.jpg"
  },
  {
   "id": "kokowawa",
@@ -3995,7 +4019,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-kokowawa.jpg"
  },
  {
   "id": "shorouk",
@@ -4018,7 +4043,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-shorouk.jpg"
  },
  {
   "id": "hekaya",
@@ -4041,7 +4067,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-hekaya.jpg"
  },
  {
   "id": "elwadi-agri",
@@ -4065,7 +4092,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-elwadi-agri.jpg"
  },
  {
   "id": "halwany-syria",
@@ -4088,7 +4116,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-halwany-syria.jpg"
  },
  {
   "id": "gazara-reda",
@@ -4111,7 +4140,8 @@ window.WASALHA_STORES = [
   "hours": {
    "from": "09:00",
    "to": "23:00"
-  }
+  },
+  "photo": "assets/photos/card-gazara-reda.jpg"
  },
  {
   "id": "hassouna-fatatry",
@@ -8600,7 +8630,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.snapchat.com/place/jackxcafe/7aa3a81b-4fcb-4750-851b-586f1fd16950"
+  "src": "https://www.snapchat.com/place/jackxcafe/7aa3a81b-4fcb-4750-851b-586f1fd16950",
+  "photo": "assets/photos/card-jackx-cafe.jpg"
  },
  {
   "id": "alqbtan-cafe",
@@ -8614,7 +8645,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.restaurants10.com/EG/Kafr-el-Zayat/1652701114761899/"
+  "src": "https://www.restaurants10.com/EG/Kafr-el-Zayat/1652701114761899/",
+  "photo": "assets/photos/card-alqbtan-cafe.jpg"
  },
  {
   "id": "sultana-cafe",
@@ -8628,7 +8660,8 @@ window.WASALHA_STORES = [
   "hoursText": "يوميًا ٧ صباحًا – ١١:٣٠ مساءً",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://vymaps.com/EG/-2454840/"
+  "src": "https://vymaps.com/EG/-2454840/",
+  "photo": "assets/photos/card-sultana-cafe.jpg"
  },
  {
   "id": "sultana-cafe-barma",
@@ -8642,7 +8675,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.snapchat.com/place/-/4f5bd57d-adb3-4177-a1ba-8edb6b2a3502"
+  "src": "https://www.snapchat.com/place/-/4f5bd57d-adb3-4177-a1ba-8edb6b2a3502",
+  "photo": "assets/photos/card-sultana-cafe-barma.jpg"
  },
  {
   "id": "gezira-cafe",
@@ -8656,7 +8690,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://yellowpages.com.eg/ar/profile/%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D8%A9-%D9%83%D8%A7%D9%81%D9%8A%D9%87/343420"
+  "src": "https://yellowpages.com.eg/ar/profile/%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D8%A9-%D9%83%D8%A7%D9%81%D9%8A%D9%87/343420",
+  "photo": "assets/photos/card-gezira-cafe.jpg"
  },
  {
   "id": "hunky-punky",
@@ -8672,7 +8707,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://egmaps.com/place?id=16d5d6f6-7320-4ca9-8f0a-d1dc7e445a8e"
+  "src": "https://egmaps.com/place?id=16d5d6f6-7320-4ca9-8f0a-d1dc7e445a8e",
+  "photo": "assets/photos/card-hunky-punky.jpg"
  },
  {
   "id": "sheikh-elbalad-cafe",
@@ -8690,7 +8726,8 @@ window.WASALHA_STORES = [
   "ratingCount": 0,
   "lat": 30.807436,
   "lng": 30.836334,
-  "src": "https://www.sabalist.com/business/6O1Uf1dAIPLpz6jeQOIa"
+  "src": "https://www.sabalist.com/business/6O1Uf1dAIPLpz6jeQOIa",
+  "photo": "assets/photos/card-sheikh-elbalad-cafe.jpg"
  },
  {
   "id": "omda-cafes",
@@ -8704,7 +8741,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.restaurants10.com/EG/Kafr-Az-Zayat/379153238623033/"
+  "src": "https://www.restaurants10.com/EG/Kafr-Az-Zayat/379153238623033/",
+  "photo": "assets/photos/card-omda-cafes.jpg"
  },
  {
   "id": "awkwa-theatre-cafe",
@@ -8718,7 +8756,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.foodyas.com/EG/%D9%83%D9%81%D8%B1-%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA/100371958912815/"
+  "src": "https://www.foodyas.com/EG/%D9%83%D9%81%D8%B1-%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA/100371958912815/",
+  "photo": "assets/photos/card-awkwa-theatre-cafe.jpg"
  },
  {
   "id": "expesso-cafe",
@@ -8734,7 +8773,8 @@ window.WASALHA_STORES = [
   "hoursText": "يوميًا ٢ مساءً – ٢ صباحًا",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.snapchat.com/place/expesso-cafe/6e99b8e0-1659-4d71-986e-4585b3966575"
+  "src": "https://www.snapchat.com/place/expesso-cafe/6e99b8e0-1659-4d71-986e-4585b3966575",
+  "photo": "assets/photos/card-expesso-cafe.jpg"
  },
  {
   "id": "volt-playstation-cafe",
@@ -8748,7 +8788,8 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.restaurants10.com/EG/Kafr-el-Zayat/572761793120492/"
+  "src": "https://www.restaurants10.com/EG/Kafr-el-Zayat/572761793120492/",
+  "photo": "assets/photos/card-volt-playstation-cafe.jpg"
  },
  {
   "id": "abdul-hamid-coffee",
@@ -8762,7 +8803,8 @@ window.WASALHA_STORES = [
   "hoursText": "يوميًا ٩ صباحًا – ٥ مساءً",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://www.restaurants10.org/EG/Tanta/109137353963522/"
+  "src": "https://www.restaurants10.org/EG/Tanta/109137353963522/",
+  "photo": "assets/photos/card-abdul-hamid-coffee.jpg"
  },
  {
   "id": "matar-cafe",
@@ -8776,6 +8818,7 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": null,
   "ratingCount": 0,
-  "src": "https://vymaps.com/EG/-22004/"
+  "src": "https://vymaps.com/EG/-22004/",
+  "photo": "assets/photos/card-matar-cafe.jpg"
  }
 ];

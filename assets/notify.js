@@ -221,12 +221,26 @@
       kind: n.kind || "info", orderId: n.orderId || "", orderNo: n.orderNo || "",
       storeName: n.storeName || "", createdAt: new Date().toISOString()
     };
+    sendPush(doc);
     if (S.db) {
       return S.db.collection("wasalha").doc("notifications").collection(doc.audience).add(doc)
         .then(function () { return true; }).catch(function () { return restLog(doc); });
     }
     return restLog(doc);
   }
+  // إشعار في الخلفية (الموبايل مقفول) عبر Cloudflare Worker → FCM
+  function sendPush(doc) {
+    var w = ((CFG.push || {}).worker) || "";
+    if (!w) return;
+    try {
+      fetch(w.replace(/\/$/, "") + "/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ audience: doc.audience, title: doc.title, body: doc.body, orderId: doc.orderId })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function restLog(doc) {
     if (!FB) return Promise.resolve(false);
     var f = {};

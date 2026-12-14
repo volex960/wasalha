@@ -254,22 +254,16 @@
     }
     Array.prototype.forEach.call(host.querySelectorAll('[data-ok]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-ok'), 'approved'); }); });
     Array.prototype.forEach.call(host.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-no'), 'rejected'); }); });
-    Array.prototype.forEach.call(host.querySelectorAll('[data-info]'), function (b) {
-      b.addEventListener('click', function () { openInfoEditor(b.getAttribute('data-info'), host); });
-    });
-    Array.prototype.forEach.call(host.querySelectorAll('[data-edit]'), function (b) {
-      b.addEventListener('click', function () { openMenuEditor(b.getAttribute('data-edit'), host); });
-    });
-    Array.prototype.forEach.call(host.querySelectorAll('[data-hide]'), function (b) {
-      b.addEventListener('click', function () {
-        var id = b.getAttribute('data-hide');
-        var cur = !!(catalogOv[id] || {}).hidden;
-        db.collection('wasalha').doc('catalog').collection('stores').doc(id).set({
-          hidden: !cur, updatedAt: new Date().toISOString()
-        }, { merge: true }).then(function () { toast(!cur ? 'اتوقف' : 'اتشغل'); loadAll(); })
-          .catch(function (e) { toast('مش قادر: ' + (e.code || '')); });
-      });
-    });
+    // أزرار الكتالوج بتنادي دوال عامة (أضمن من مستمعي الأحداث مع إعادة الرسم)
+    window.__adminInfo = function (id) { openInfoEditor(id, host); };
+    window.__adminEdit = function (id) { openMenuEditor(id, host); };
+    window.__adminHide = function (id) {
+      var cur = !!(catalogOv[id] || {}).hidden;
+      db.collection('wasalha').doc('catalog').collection('stores').doc(id).set({
+        hidden: !cur, updatedAt: new Date().toISOString()
+      }, { merge: true }).then(function () { toast(!cur ? 'اتوقف' : 'اتشغل'); loadAll(); })
+        .catch(function (e) { toast('مش قادر: ' + (e.code || '')); });
+    };
   }
 
   /* ---------- كتالوج المحلات: منيو وأسعار وإيقاف ---------- */
@@ -286,9 +280,9 @@
         '<td>' + count + '</td>' +
         '<td><span class="pill ' + (hidden ? 'bad' : 'ok') + '">' + (hidden ? 'موقوف' : 'ظاهر') + '</span></td>' +
         '<td style="white-space:nowrap">' +
-        '<button class="btn" data-info="' + esc(st.id) + '">بيانات المحل</button> ' +
-        '<button class="btn" data-edit="' + esc(st.id) + '">تعديل المنيو</button> ' +
-        '<button class="btn" data-hide="' + esc(st.id) + '">' + (hidden ? 'تشغيل' : 'إيقاف') + '</button></td></tr>';
+        '<button class="btn" onclick="window.__adminInfo(\'' + esc(st.id) + '\')">بيانات المحل</button> ' +
+        '<button class="btn" onclick="window.__adminEdit(\'' + esc(st.id) + '\')">تعديل المنيو</button> ' +
+        '<button class="btn" onclick="window.__adminHide(\'' + esc(st.id) + '\')">' + (hidden ? 'تشغيل' : 'إيقاف') + '</button></td></tr>';
     }).join('');
     return '<h3 style="margin:22px 0 8px">كتالوج المحلات — منيو وأسعار وإيقاف</h3>' +
       '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>النوع</th><th>أصناف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';

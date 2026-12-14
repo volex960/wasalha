@@ -4,8 +4,37 @@
   var KEY = 'wasalha_build';
   var reg = null, reloading = false;
 
+  // ما نعملش reload لو المستخدم بيكتب في فورم (دخول محل، طلب، عنوان) — بنعرض شريط تحديث بدل كده
+  function busy() {
+    try {
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+      var f = document.querySelectorAll("input,textarea,select");
+      for (var i = 0; i < f.length; i++) {
+        if (f[i].type === "hidden" || f[i].type === "submit" || f[i].type === "button") continue;
+        if (f[i].value && String(f[i].value).trim()) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function banner() {
+    if (document.getElementById("wasalhaNewVer")) return;
+    var d = document.createElement("div");
+    d.id = "wasalhaNewVer";
+    d.setAttribute("style", "position:fixed;inset-inline:12px;bottom:14px;z-index:99999;background:#C2410C;color:#fff;" +
+      "border-radius:14px;padding:11px 14px;font:700 13px/1.5 inherit;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);" +
+      "display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:520px;margin:0 auto");
+    d.innerHTML = "<span>فيه نسخة جديدة من التطبيق</span>" +
+      '<button id="wasalhaNewVerBtn" style="background:#fff;color:#C2410C;border:0;border-radius:10px;padding:8px 14px;font:800 13px/1 inherit;cursor:pointer">تحديث</button>';
+    document.body.appendChild(d);
+    var b = document.getElementById("wasalhaNewVerBtn");
+    if (b) b.addEventListener("click", function () { reloading = true; location.reload(); });
+  }
+
   function reloadOnce() {
     if (reloading) return;
+    if (busy()) { banner(); return; }
     reloading = true;
     location.reload();
   }

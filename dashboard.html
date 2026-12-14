@@ -295,7 +295,7 @@
   }
 
   function renderStock() {
-    var cat = catalogStore(), st = DB.stockOf(storeId);
+    var cat = catalogStore(), st = DB.stockOf(orderKey);
     var wrap = document.getElementById("tab-stock");
     if (!cat || !cat.menu.length) {
       wrap.innerHTML = '<div class="card"><b>مفيش أصناف مسجلة للمحل ده لسه.</b><p class="muted">لما نضيف منيو محلك، هتقدر تحدّد الكمية والمتاح لكل صنف من هنا.</p></div>';

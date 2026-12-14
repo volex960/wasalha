@@ -68,7 +68,9 @@ window.WASALHA_CONFIG = {
   // ---------- الإشعارات (FCM Web Push) ----------
   push: {
     // مفتاح الدفع (VAPID) من Firebase Console → Cloud Messaging → Web Push certificates
-    vapidKey: 'BLyXHccBrCAiPqBKoSu3i8XlfUl9JlgWqrb_DFKCgN7raT8IWqY_IGg6Fil8nx-PwBUrHJpd5Aq7U4VzqSKw7y0'
+    vapidKey: 'BLyXHccBrCAiPqBKoSu3i8XlfUl9JlgWqrb_DFKCgN7raT8IWqY_IGg6Fil8nx-PwBUrHJpd5Aq7U4VzqSKw7y0',
+    // رابط Cloudflare Worker اللي بيبعت الإشعار (فاضي = الإشعار جوه الموقع بس)
+    worker: ''
   },
 
   // ---------- التطبيق ----------

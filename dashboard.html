@@ -6,7 +6,7 @@
 <title>وصلها — لوحة المحل</title>
 <link rel="icon" href="assets/brand/app-icon-96.png">
 <link rel="stylesheet" href="assets/style.css?v=9">
-<link rel="stylesheet" href="assets/dash.css?v=7">
+<link rel="stylesheet" href="assets/dash.css?v=8">
 <style>
   body{background:#FAF6EE}
   .dash{max-width:900px;margin:0 auto;padding:14px 14px 90px}
@@ -79,11 +79,13 @@
   <div class="tabs">
     <button class="tab on" data-tab="orders">الطلبات</button>
     <button class="tab" data-tab="stock">المخزون</button>
+    <button class="tab" data-tab="menu">المنيو</button>
     <button class="tab" data-tab="money">الحساب والعمولة</button>
   </div>
 
   <section id="tab-orders"></section>
   <section id="tab-stock" style="display:none"></section>
+  <section id="tab-menu" style="display:none"></section>
   <section id="tab-money" style="display:none"></section>
 </div>
 <div class="bell" id="bell">🔔 فيه طلب جديد — اضغط تشوفه</div>
@@ -91,7 +93,7 @@
 
 <script src="assets/config.js?v=7"></script>
 <script src="assets/catalog.js?v=11"></script>
-<script src="assets/store-lib.js?v=16"></script>
+<script src="assets/store-lib.js?v=17"></script>
 <script src="assets/tracklib.js?v=2"></script>
 <script src="assets/notify.js?v=2"></script>
 <script>
@@ -331,6 +333,101 @@
     });
   }
 
+  /* ---------- منيو المحل: تعديل الأسعار وإضافة أصناف ---------- */
+  var menuSections = null, menuLoaded = false;
+  function esc2(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  function renderMenu() {
+    var wrap = document.getElementById("tab-menu");
+    if (menuLoaded) { drawMenu(); return; }
+    wrap.innerHTML = '<div class="card"><b>منيو المحل</b><p class="muted" style="font-size:12.5px;margin:6px 0 0">بنحمّل منيوك…</p></div>';
+    DB.loadMenu(orderKey, function (m) {
+      var base = m;
+      if (!base) { var cs = catalogStore(); base = cs && cs.menu ? JSON.parse(JSON.stringify(cs.menu)) : []; }
+      menuSections = base.map(function (g) {
+        return { group: g.group || g.s || "", items: (g.items || []).map(function (it) { return { n: it.n, p: (typeof it.p === "number" ? it.p : null) }; }) };
+      });
+      menuLoaded = true;
+      drawMenu();
+    });
+  }
+
+  function drawMenu() {
+    var wrap = document.getElementById("tab-menu");
+    if (!menuSections) return;
+    var html = '<div class="card"><b>منيو المحل</b>' +
+      '<p class="muted" style="font-size:12.5px;margin:6px 0 12px">عدّل اسم الصنف أو سعره، زوّد أصناف، أو احذف اللي مش موجود. اللي تسيبه فاضي في السعر هيظهر للعميل «السعر عند المحل». اضغط «حفظ المنيو» في الآخر.</p>';
+    if (!menuSections.length) html += '<div class="muted" style="font-size:13px;margin-bottom:10px">مفيش أقسام لسه — زوّد قسم جديد وابدأ.</div>';
+    menuSections.forEach(function (g, gi) {
+      html += '<div class="mg"><div class="mg__h">' +
+        '<input class="mg__name" data-g="' + gi + '" value="' + esc2(g.group) + '" placeholder="اسم القسم (مثال: عصائر فريش)">' +
+        '<button class="mg__del" data-delg="' + gi + '" title="حذف القسم">✕</button></div>';
+      g.items.forEach(function (it, ii) {
+        html += '<div class="mi">' +
+          '<input class="mi__n" data-gi="' + gi + '" data-ii="' + ii + '" data-f="n" value="' + esc2(it.n) + '" placeholder="اسم الصنف">' +
+          '<input class="mi__p" data-gi="' + gi + '" data-ii="' + ii + '" data-f="p" type="number" inputmode="decimal" min="0" step="1" value="' + (typeof it.p === "number" ? it.p : "") + '" placeholder="السعر">' +
+          '<button class="mi__del" data-deli="' + gi + ":" + ii + '" title="حذف الصنف">✕</button></div>';
+      });
+      html += '<button class="mg__add" data-addi="' + gi + '">+ صنف في «' + esc2(g.group || "القسم") + '»</button></div>';
+    });
+    html += '<button class="mg__add" id="addGroup">+ قسم جديد</button>' +
+      '<button id="saveMenu" style="width:100%;margin-top:12px;background:#C2410C;color:#fff;border:0;border-radius:12px;padding:13px;font:800 14px/1 inherit;cursor:pointer">حفظ المنيو</button>' +
+      '<div class="muted" id="menuMsg" style="font-size:12px;margin-top:8px;text-align:center"></div></div>';
+    wrap.innerHTML = html;
+
+    wrap.querySelectorAll("input[data-g]").forEach(function (inp) {
+      inp.addEventListener("input", function () { menuSections[+inp.getAttribute("data-g")].group = inp.value; });
+    });
+    wrap.querySelectorAll("input[data-gi]").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        var it = menuSections[+inp.getAttribute("data-gi")].items[+inp.getAttribute("data-ii")];
+        if (inp.getAttribute("data-f") === "p") {
+          var v = inp.value.trim();
+          it.p = v === "" ? null : Math.max(0, Number(v) || 0);
+        } else it.n = inp.value;
+      });
+    });
+    wrap.querySelectorAll("[data-deli]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = b.getAttribute("data-deli").split(":");
+        menuSections[+p[0]].items.splice(+p[1], 1);
+        drawMenu();
+      });
+    });
+    wrap.querySelectorAll("[data-delg]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var gi = +b.getAttribute("data-delg");
+        if (!menuSections[gi].items.length || confirm("تحذف قسم «" + (menuSections[gi].group || "") + "» وكل أصنافه؟")) {
+          menuSections.splice(gi, 1); drawMenu();
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-addi]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        menuSections[+b.getAttribute("data-addi")].items.push({ n: "", p: null });
+        drawMenu();
+      });
+    });
+    var ag = document.getElementById("addGroup");
+    if (ag) ag.addEventListener("click", function () { menuSections.push({ group: "", items: [{ n: "", p: null }] }); drawMenu(); });
+
+    var sv = document.getElementById("saveMenu");
+    if (sv) sv.addEventListener("click", function () {
+      var clean = menuSections.map(function (g) {
+        return { group: (g.group || "").trim() || "أصناف", items: g.items.filter(function (it) { return (it.n || "").trim() !== ""; }).map(function (it) { return { n: it.n.trim(), p: (typeof it.p === "number" ? it.p : null) }; }) };
+      }).filter(function (g) { return g.items.length; });
+      var msg = document.getElementById("menuMsg");
+      if (!clean.length) { if (msg) msg.textContent = "لازم صنف واحد على الأقل باسمه."; return; }
+      sv.disabled = true;
+      if (msg) msg.textContent = "بنحفظ…";
+      DB.saveMenu(orderKey, clean).then(function (ok) {
+        sv.disabled = false;
+        if (msg) msg.textContent = ok ? "اتحفظ ✓ — العميل هيشوف المنيو الجديد" : "الحفظ فشل — اتأكد من النت وجرب تاني";
+        if (ok) { menuSections = clean; toast("المنيو اتحفظ"); }
+      });
+    });
+  }
+
   function renderMoney() {
     var orders = DB.ordersOf(orderKey);
     var s = A.periodSummary(orders, 30);
@@ -352,7 +449,7 @@
       '</tbody></table></div>';
   }
 
-  function renderAll() { renderOrders(); renderStock(); renderMoney(); }
+  function renderAll() { renderOrders(); renderStock(); renderMoney(); if (menuLoaded) drawMenu(); }
 
   /* ---------- لحظي: ntfy SSE + polling كل ١٠ ثواني ---------- */
   var seen = {};
@@ -480,6 +577,8 @@
       var k = t.getAttribute("data-tab");
       document.getElementById("tab-orders").style.display = k === "orders" ? "block" : "none";
       document.getElementById("tab-stock").style.display = k === "stock" ? "block" : "none";
+      document.getElementById("tab-menu").style.display = k === "menu" ? "block" : "none";
+      if (k === "menu") renderMenu();
       document.getElementById("tab-money").style.display = k === "money" ? "block" : "none";
     });
   });

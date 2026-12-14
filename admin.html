@@ -275,17 +275,18 @@
       var menu = st.menu || [];
       var count = menu.reduce(function (a, g) { return a + (g.items || []).length; }, 0);
       var hidden = !!ov.hidden;
-      return '<tr><td><b>' + esc(st.name) + '</b><div class="muted" dir="ltr">' + esc(st.id) + '</div></td>' +
-        '<td>' + esc(st.cat || '') + '</td>' +
-        '<td>' + count + '</td>' +
-        '<td><span class="pill ' + (hidden ? 'bad' : 'ok') + '">' + (hidden ? 'موقوف' : 'ظاهر') + '</span></td>' +
+      return '<tr><td data-l="المحل"><b>' + esc(st.name) + '</b><div class="muted" dir="ltr">' + esc(st.id) + '</div></td>' +
+        '<td data-l="النوع">' + esc(st.cat || '') + '</td>' +
+        '<td data-l="أصناف">' + count + '</td>' +
+        '<td data-l="الحالة"><span class="pill ' + (hidden ? 'bad' : 'ok') + '">' + (hidden ? 'موقوف' : 'ظاهر') + '</span></td>' +
         '<td style="white-space:nowrap">' +
         '<button class="btn" onclick="window.__adminInfo(\'' + esc(st.id) + '\')">بيانات المحل</button> ' +
         '<button class="btn" onclick="window.__adminEdit(\'' + esc(st.id) + '\')">تعديل المنيو</button> ' +
         '<button class="btn" onclick="window.__adminHide(\'' + esc(st.id) + '\')">' + (hidden ? 'تشغيل' : 'إيقاف') + '</button></td></tr>';
     }).join('');
     return '<h3 style="margin:22px 0 8px">كتالوج المحلات — منيو وأسعار وإيقاف</h3>' +
-      '<div class="tw"><table class="tbl2"><thead><tr><th>المحل</th><th>النوع</th><th>أصناف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      '<style>@media(max-width:640px){.catTbl thead{display:none}.catTbl tr{display:block;border:1px solid #EFE6D8;border-radius:12px;margin-bottom:8px;padding:8px}.catTbl td{display:block;border:0;padding:2px 0}.catTbl td[data-l]:before{content:attr(data-l) ": ";color:#8A8073;font-weight:700}}</style>' +
+      '<div class="tw"><table class="tbl2 catTbl"><thead><tr><th>المحل</th><th>النوع</th><th>أصناف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function menuToText(menu) {

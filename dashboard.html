@@ -307,8 +307,10 @@
     cat.menu.forEach(function (sec) {
       html += '<div style="margin:12px 0 4px;font-weight:800;font-size:13.5px;color:#C2410C">' + sec.s + '</div>';
       sec.items.forEach(function (it, i) {
-        var id = sec.s + "|" + i;
-        var cur = st[id] || {};
+        // مفتاح المخزون = اسم الصنف، عشان ترتيب المنيو أو تغيير الأقسام ما يضيّعش الكميات.
+        // لو مفيش، بنقرا المفتاح القديم (اسم القسم|رقم الصنف) مرة واحدة.
+        var id = (it.n || "").trim() || (sec.s + "|" + i);
+        var cur = st[id] || st[sec.s + "|" + i] || {};
         var qty = typeof cur.qty === "number" ? cur.qty : 20;
         var avail = cur.available !== false;
         html += '<div class="row"><span class="nm">' + it.n + ' <span class="muted">' + A.money(it.p) + '</span></span>' +

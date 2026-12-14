@@ -80,7 +80,7 @@
 
 <script src="assets/config.js?v=7"></script>
 <script src="assets/catalog.js?v=11"></script>
-<script src="assets/store-lib.js?v=10"></script>
+<script src="assets/store-lib.js?v=11"></script>
 <script src="assets/tracklib.js?v=2"></script>
 <script src="assets/notify.js?v=2"></script>
 <script>
@@ -410,9 +410,11 @@
     auth.onAuthStateChanged(function (u) {
       if (!u) { location.href = "merchant.html"; return; }
       storeId = u.uid;
-      A.sync(function () {
+      var waitDash = setTimeout(function () { toast("التحديث بياخد وقت — بنحاول تاني"); }, 12000);
+      A.sync(function (okSync) {
+        clearTimeout(waitDash);
         store = DB.store(storeId); orderKey = (store && store.catalogId) || storeId;
-        if (!store) { location.href = "merchant.html"; return; }
+        if (!store) { if (okSync === false) { toast("مش قادرين نجيب بيانات المحل — اتأكد من النت"); return; } location.href = "merchant.html"; return; }
         document.getElementById("storeName").textContent = store.name;
         document.getElementById("storeMeta").textContent = (store.status === "approved" ? "معتمد" : "مستني موافقة الأدمن") + " · كود المحل: " + store.id;
         if (window.WNotify) window.WNotify.init({ role: "merchant", uid: storeId });

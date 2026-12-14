@@ -371,7 +371,7 @@
     store: function (id) { return cache.stores[id] || null; },
     saveStore: function (s) {
       cache.stores[s.id] = s;
-      if (ready) rPatch("wasalha/merchants/list/" + s.id, s, true).then(function (ok) {
+      if (curUser()) rPatch("wasalha/merchants/list/" + s.id, s, true).then(function (ok) {
         if (!ok) ref("merchants", "list", s.id).set(s, { merge: true }).catch(function () {});
       });
       notify(); return true;
@@ -380,7 +380,7 @@
     ordersOf: function (shopId) { return cache.orders.filter(function (o) { return o.storeId === shopId; }); },
     addOrder: function (o) {
       cache.orders.unshift(o);
-      if (ready) rCreate("wasalha/orders/list", o.id, o).then(function (ok) {
+      if (curUser()) rCreate("wasalha/orders/list", o.id, o).then(function (ok) {
         if (!ok) ref("orders", "list", o.id).set(o).catch(function () {});
       });
       notify(); return o;
@@ -388,7 +388,7 @@
     setOrderStatus: function (id, st) {
       var o = cache.orders.filter(function (x) { return x.id === id; })[0];
       if (o) { o.status = st; o.statusAt = new Date().toISOString(); }
-      if (ready) {
+      if (curUser()) {
         var at = new Date().toISOString();
         rPatch("wasalha/orders/list/" + id, { status: st, statusAt: at }, true).then(function (ok) {
           if (!ok) ref("orders", "list", id).update({ status: st, statusAt: at }).catch(function () {});
@@ -400,7 +400,7 @@
     setStock: function (shopId, itemId, patch) {
       var s = cache.stock[shopId] || (cache.stock[shopId] = {});
       s[itemId] = Object.assign(s[itemId] || {}, patch);
-      if (ready) {
+      if (curUser()) {
         var one = {}; one[itemId] = s[itemId];
         rPatch("wasalha/shops/items/" + shopId, one, true).then(function (ok) {
           if (!ok) ref("shops", "items", shopId).set(s, { merge: true }).catch(function () {});
@@ -412,7 +412,7 @@
     markCollected: function (shopId, month, by) {
       var id = shopId + "_" + month;
       cache.statements[id] = { collected: true, at: new Date().toISOString(), by: by || "admin", shopId: shopId, month: month };
-      if (ready) rPatch("wasalha/payouts/list/" + id, cache.statements[id], true).then(function (ok) {
+      if (curUser()) rPatch("wasalha/payouts/list/" + id, cache.statements[id], true).then(function (ok) {
         if (!ok) ref("payouts", "list", id).set(cache.statements[id]).catch(function () {});
       });
       notify();

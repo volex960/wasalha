@@ -2333,7 +2333,7 @@ window.WASALHA_STORES = [
  {
   "id": "latino-cafe",
   "name": "كافية لاتينو",
-  "cat": "restaurants",
+  "cat": "cafes",
   "emoji": "☕",
   "tint": "b",
   "desc": "كافيه ومشروبات وحلويات",
@@ -3430,7 +3430,7 @@ window.WASALHA_STORES = [
  {
   "id": "bellissimo-coffee",
   "name": "بليسيمو كوفي",
-  "cat": "restaurants",
+  "cat": "cafes",
   "emoji": "☕",
   "tint": "c",
   "desc": "قهوة ومشروبات",

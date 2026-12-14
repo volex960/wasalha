@@ -60,10 +60,21 @@
       <span class="tb__sp"></span>
       <span class="pill" id="newCount">0 طلب جديد</span>
       <a class="tb__btn" href="index.html">الموقع</a>
+      <button class="tb__btn" id="bindBtn">ربط المحل</button>
       <button class="tb__btn" id="logout">خروج</button>
     </div>
   </header>
 <div class="dash">
+
+  <section class="card" id="bindCard" style="display:none">
+    <b>اختار محلك من قائمة وصلها</b>
+    <div class="muted" style="font-size:12.5px;margin:4px 0 10px">منيوك وأسعارك بتظهر للعملاء من الكتالوج. اختار اسم محلك بالظبط من القائمة، وكل تعديل في المخزون هيوصل للناس.</div>
+    <select id="bindSel" style="width:100%;padding:12px;border:1px solid #E4D9C8;border-radius:12px;font:inherit;background:#FDFBF7"></select>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button id="bindSave" style="flex:1;background:#C2410C;color:#fff;border:0;border-radius:12px;padding:12px;font:800 14px/1 inherit;cursor:pointer">ربط المحل</button>
+      <button id="bindCancel" style="background:#fff;border:1px solid #E4D9C8;border-radius:12px;padding:12px;font:700 13px/1 inherit;cursor:pointer">إلغاء</button>
+    </div>
+  </section>
 
   <div class="tabs">
     <button class="tab on" data-tab="orders">الطلبات</button>
@@ -247,6 +258,35 @@
     });
   }
 
+  var CAT_LABEL = { restaurants: "مطاعم", cafes: "كافيهات", sweets: "حلويات", markets: "سوبر ماركت",
+    pharmacies: "صيدليات", butcher: "جزارة", poultry: "دواجن", produce: "خضار وفاكهة", retail: "متاجر" };
+
+  function fillBind() {
+    var sel = document.getElementById("bindSel");
+    if (!sel) return;
+    var all = (window.WASALHA_STORES || []).slice().sort(function (a, b) {
+      return (CAT_LABEL[a.cat] || "").localeCompare(CAT_LABEL[b.cat] || "", "ar") || a.name.localeCompare(b.name, "ar");
+    });
+    var groups = {};
+    all.forEach(function (st) { (groups[st.cat] = groups[st.cat] || []).push(st); });
+    var html = '<option value="">— اختار محلك —</option>';
+    Object.keys(groups).forEach(function (c) {
+      html += '<optgroup label="' + (CAT_LABEL[c] || c) + '">';
+      groups[c].forEach(function (st) { html += '<option value="' + st.id + '">' + st.name + '</option>'; });
+      html += '</optgroup>';
+    });
+    sel.innerHTML = html;
+    if (store && store.catalogId) sel.value = store.catalogId;
+  }
+
+  function showBind(force) {
+    var card = document.getElementById("bindCard");
+    if (!card) return;
+    fillBind();
+    card.style.display = "block";
+    if (force !== false) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function catalogStore() {
     var all = window.WASALHA_STORES || [];
     for (var i = 0; i < all.length; i++) if (all[i].id === (store && store.catalogId)) return all[i];
@@ -421,6 +461,13 @@
         claimOwner(orderKey, storeId);
         showPushBox(storeId);
         renderAll();
+        if (!store.catalogId) {
+          document.getElementById("bindCard").style.display = "block";
+          fillBind();
+        } else {
+          var cs = catalogStore();
+          if (cs) document.getElementById("bindBtn").textContent = "المحل: " + cs.name.slice(0, 14);
+        }
       });
     });
     A.onChange(function () { if (store) { renderOrders(); renderMoney(); } });
@@ -436,6 +483,30 @@
       document.getElementById("tab-money").style.display = k === "money" ? "block" : "none";
     });
   });
+  document.getElementById("bindBtn").addEventListener("click", function () {
+    var card = document.getElementById("bindCard");
+    if (card.style.display === "block") { card.style.display = "none"; return; }
+    showBind(false);
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("bindCancel").addEventListener("click", function () {
+    document.getElementById("bindCard").style.display = "none";
+  });
+  document.getElementById("bindSave").addEventListener("click", function () {
+    var v = document.getElementById("bindSel").value;
+    if (!v) return toast("اختار محلك من القائمة الأول");
+    store.catalogId = v;
+    orderKey = v;
+    DB.saveStore(store);
+    claimOwner(v, storeId);
+    document.getElementById("bindCard").style.display = "none";
+    var cs = catalogStore();
+    if (cs) document.getElementById("bindBtn").textContent = "المحل: " + cs.name.slice(0, 14);
+    renderAll();
+    toast("اتربط محلك ✓ — منيوك ظهر في المخزون");
+    document.querySelector('.tab[data-tab="stock"]').click();
+  });
+
   document.getElementById("logout").addEventListener("click", function () {
     var a = A.auth(); if (a) a.signOut().then(function () { location.href = "merchant.html"; });
   });

@@ -8719,5 +8719,63 @@ window.WASALHA_STORES = [
   "rating": null,
   "ratingCount": 0,
   "src": "https://www.foodyas.com/EG/%D9%83%D9%81%D8%B1-%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA/100371958912815/"
+ },
+ {
+  "id": "expesso-cafe",
+  "name": "Expesso cafe",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "a",
+  "desc": "كافيه — قهوة ومشروبات",
+  "address": "إبيار، كفر الزيات",
+  "phones": [
+   "01099905550"
+  ],
+  "hoursText": "يوميًا ٢ مساءً – ٢ صباحًا",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.snapchat.com/place/expesso-cafe/6e99b8e0-1659-4d71-986e-4585b3966575"
+ },
+ {
+  "id": "volt-playstation-cafe",
+  "name": "Volt Playstation & Cafe",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "b",
+  "desc": "كافيه وبلايستيشن",
+  "address": "كفر الزيات",
+  "phones": [],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.restaurants10.com/EG/Kafr-el-Zayat/572761793120492/"
+ },
+ {
+  "id": "abdul-hamid-coffee",
+  "name": "بن عبد الحميد",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "c",
+  "desc": "قهوة وبن",
+  "address": "كفر الزيات",
+  "phones": [],
+  "hoursText": "يوميًا ٩ صباحًا – ٥ مساءً",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.restaurants10.org/EG/Tanta/109137353963522/"
+ },
+ {
+  "id": "matar-cafe",
+  "name": "كافيه مطر",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "a",
+  "desc": "كافيه",
+  "address": "الدلجمون — قصر ناصر الدين، كفر الزيات",
+  "phones": [],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://vymaps.com/EG/-22004/"
  }
 ];

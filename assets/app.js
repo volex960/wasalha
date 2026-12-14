@@ -386,7 +386,7 @@
         }).then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             clearTimeout(t);
-            var txt = d && d.display_name ? d.display_name.split(',').slice(0, 4).join('، ') : '';
+            var txt = d && d.display_name ? d.display_name.split(',').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).slice(0, 4).join('، ') : '';
             done(txt);
           })
           .catch(function () { clearTimeout(t); done(''); });

@@ -8585,5 +8585,139 @@ window.WASALHA_STORES = [
   "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
   "maps": "https://www.google.com/maps/search/?api=1&query=30.824152599999998,30.8131649",
   "photo": "assets/photos/bytza-taym.jpg"
+ },
+ {
+  "id": "jackx-cafe",
+  "name": "جاكس كافية",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "b",
+  "desc": "كافيه — قهوة ومشروبات",
+  "address": "شارع أبو عوف، كفر الزيات",
+  "phones": [
+   "01023394466"
+  ],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.snapchat.com/place/jackxcafe/7aa3a81b-4fcb-4750-851b-586f1fd16950"
+ },
+ {
+  "id": "alqbtan-cafe",
+  "name": "القبطان كافية",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "a",
+  "desc": "كافيه — قهوة ومشروبات",
+  "address": "كفر الزيات",
+  "phones": [],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.restaurants10.com/EG/Kafr-el-Zayat/1652701114761899/"
+ },
+ {
+  "id": "sultana-cafe",
+  "name": "السلطنة",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "c",
+  "desc": "كافيه — قهوة ومشروبات",
+  "address": "شارع عمر بن الخطاب، كفر الزيات",
+  "phones": [],
+  "hoursText": "يوميًا ٧ صباحًا – ١١:٣٠ مساءً",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://vymaps.com/EG/-2454840/"
+ },
+ {
+  "id": "sultana-cafe-barma",
+  "name": "كافيه السلطانة (برما)",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "c",
+  "desc": "كافيه",
+  "address": "برما – أبيار، مركز كفر الزيات",
+  "phones": [],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.snapchat.com/place/-/4f5bd57d-adb3-4177-a1ba-8edb6b2a3502"
+ },
+ {
+  "id": "gezira-cafe",
+  "name": "الجزيرة كافيه",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "b",
+  "desc": "كافيه ومطعم",
+  "address": "شارع الإمام علي، كفر الزيات",
+  "phones": [],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://yellowpages.com.eg/ar/profile/%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D8%A9-%D9%83%D8%A7%D9%81%D9%8A%D9%87/343420"
+ },
+ {
+  "id": "hunky-punky",
+  "name": "Hunky Punky",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "a",
+  "desc": "كافيه وحلويات",
+  "address": "شارع البوسطة القديمة — منطقة الحزب الوطني، كفر الزيات",
+  "phones": [
+   "01029906789"
+  ],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://egmaps.com/place?id=16d5d6f6-7320-4ca9-8f0a-d1dc7e445a8e"
+ },
+ {
+  "id": "sheikh-elbalad-cafe",
+  "name": "كافيه شيخ البلد",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "c",
+  "desc": "كافيه",
+  "address": "مركز كفر الزيات",
+  "phones": [
+   "01021718195"
+  ],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "lat": 30.807436,
+  "lng": 30.836334,
+  "src": "https://www.sabalist.com/business/6O1Uf1dAIPLpz6jeQOIa"
+ },
+ {
+  "id": "omda-cafes",
+  "name": "كافيهات العمدة",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "b",
+  "desc": "كافيهات (العمدة / ماجيكو العمدة)",
+  "address": "الدلجمون، أسفل الكبري — المنطقة السكنية الجديدة، كفر الزيات",
+  "phones": [],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.restaurants10.com/EG/Kafr-Az-Zayat/379153238623033/"
+ },
+ {
+  "id": "awkwa-theatre-cafe",
+  "name": "كافيه أكوة تياترو",
+  "cat": "cafes",
+  "emoji": "☕",
+  "tint": "a",
+  "desc": "كافيه",
+  "address": "السويقة، أكوة الحصة — مركز كفر الزيات",
+  "phones": [],
+  "hoursText": "",
+  "rating": null,
+  "ratingCount": 0,
+  "src": "https://www.foodyas.com/EG/%D9%83%D9%81%D8%B1-%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA/100371958912815/"
  }
 ];

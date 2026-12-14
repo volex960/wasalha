@@ -105,7 +105,20 @@ h1{font-size:19px;margin:0 0 4px}
 <script src="assets/tracklib.js?v=2"></script>
 <script>
 (function () {
-  var T = window.WASALHA_TRACK;
+  // لو مكتبة التتبع اتأخرت أو فشل تحميلها، بنستنى ونحاول تاني بدل ما الصفحة تفضل فاضية
+  var __tries = 0;
+  function __boot() {
+    if (!window.WASALHA_TRACK) {
+      if (++__tries > 24) {
+        var m = document.getElementById('askMsg');
+        if (m) m.textContent = 'مش قادر أحمل بيانات التتبع — حدّث الصفحة.';
+        return;
+      }
+      return setTimeout(__boot, 250);
+    }
+    run(window.WASALHA_TRACK);
+  }
+  function run(T) {
   var ST = { new: { t: "اتسجل", c: "#C2410C", i: 0 }, preparing: { t: "بيتجهز", c: "#B45309", i: 1 }, onway: { t: "في الطريق ليك", c: "#0369A1", i: 2 }, delivered: { t: "اتسلّم", c: "#15803D", i: 3 }, canceled: { t: "ملغي", c: "#B91C1C", i: -1 } };
   var $ = function (s) { return document.querySelector(s); };
   var map = null, marker = null, leafletReady = false, current = null, pollTimer = null;
@@ -248,6 +261,8 @@ h1{font-size:19px;margin:0 0 4px}
   var q = new URLSearchParams(location.search);
   var c = q.get("code") || q.get("k") || "";
   if (c) load(c);
+}
+  __boot();
 })();
 </script>
 <script src="assets/update.js?v=1"></script>

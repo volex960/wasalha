@@ -123,7 +123,7 @@ h1{font-size:19px;margin:0 0 4px}
   var $ = function (s) { return document.querySelector(s); };
   var map = null, marker = null, leafletReady = false, current = null, pollTimer = null;
 
-  function money(n) { return (Math.round(Number(n) || 0)).toLocaleString("ar-EG") + " ج.م"; }
+  function money(n) { return (Math.round(Number(n) || 0)).toLocaleString("en-US") + " ج.م"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
 
   function loadLeaflet() {

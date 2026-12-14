@@ -412,6 +412,21 @@
       }
       notify(); return s[itemId];
     },
+    // منيو المحل: بيتحفظ في wasalha/shops/items/{storeId}.__menu كـ JSON string
+    loadMenu: function (storeId, cb) {
+      rGetDoc("wasalha/shops/items/" + storeId).then(function (r) {
+        var m = null;
+        try { m = r && r.doc && r.doc.__menu ? JSON.parse(r.doc.__menu) : null; } catch (e) { m = null; }
+        cb(m && m.length ? m : null);
+      }).catch(function () { cb(null); });
+    },
+    saveMenu: function (storeId, sections) {
+      var payload = { __menu: JSON.stringify(sections) };
+      return rPatch("wasalha/shops/items/" + storeId, payload, true).then(function (ok) {
+        if (!ok && ready) return ref("shops", "items", storeId).set(payload, { merge: true }).then(function () { return true; }).catch(function () { return false; });
+        return ok;
+      });
+    },
     statements: function () { return cache.statements; },
     markCollected: function (shopId, month, by) {
       var id = shopId + "_" + month;

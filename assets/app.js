@@ -221,7 +221,27 @@
     initAds();
   }
 
+  // منيو صاحب المحل (لو عدّله من لوحته) — بيتحفظ في wasalha/shops/items/{storeId}.__menu
+  function loadMenuOverride(storeId, cb) {
+    var base = 'https://firestore.googleapis.com/v1/projects/' + FS.project +
+      '/databases/(default)/documents/wasalha/';
+    fetch(base + 'shops/items/' + encodeURIComponent(storeId) + '?key=' + FS.key)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var f = d && d.fields && d.fields.__menu;
+        if (!f || !f.stringValue) return cb(null);
+        var m = null; try { m = JSON.parse(f.stringValue); } catch (e) { m = null; }
+        cb(m && m.length ? m : null);
+      }).catch(function () { cb(null); });
+  }
+
   function viewStore(s) {
+    if (!s.__menuTried) {
+      s.__menuTried = true;
+      loadMenuOverride(s.id, function (m) {
+        if (m) { s.menu = m; s.menuNote = s.menuNote || 'المحل'; render(); }
+      });
+    }
     var inCart = cart.storeId === s.id;
     var body = '';
 

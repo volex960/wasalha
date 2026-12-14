@@ -286,19 +286,11 @@
         else addLine(s, item, null);
       });
     });
+    bindGps();
     Array.prototype.forEach.call(app.querySelectorAll('[data-qty]'), function (b) {
       b.addEventListener('click', function () { setQty(b.getAttribute('data-qty'), +b.getAttribute('data-d')); });
     });
-    var gps = $('#useGps');
-    if (gps) gps.addEventListener('click', function () {
-      var m = $('#gpsMsg');
-      if (!navigator.geolocation) { if (m) m.textContent = 'متصفحك مش بيدعم تحديد الموقع'; return; }
-      if (m) m.textContent = 'بنجيب موقعك...';
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        window.__custPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        if (m) m.textContent = 'تم — المندوب هيعرف يوصل أسرع';
-      }, function () { if (m) m.textContent = 'مش قادر أجيب الموقع — اكتب العنوان بإيدك'; }, { enableHighAccuracy: true, timeout: 9000 });
-    });
+    bindGps();
     var ac = $('#addcustom');
     if (ac) ac.addEventListener('click', function () {
       var t = $('#custom').value.trim();
@@ -359,6 +351,48 @@
     } catch (e) {}
   }
 
+  /* ---------- «استخدم موقعي الحالي»: إذن + إحداثيات + عنوان من الخريطة ---------- */
+  function bindGps() {
+    var gps = document.getElementById('useGps');
+    if (!gps || gps.__bound) return;
+    gps.__bound = true;
+    gps.addEventListener('click', function () {
+      var m = document.getElementById('gpsMsg');
+      var setMsg = function (t) { if (m) m.textContent = t; };
+      if (!navigator.geolocation) { setMsg('متصفحك مش بيدعم تحديد الموقع — اكتب العنوان بنفسك'); return; }
+      setMsg('بنحدد موقعك…');
+      gps.disabled = true;
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        window.__custPos = { lat: lat, lng: lng };
+        setMsg('لقينا موقعك… بنكتب العنوان');
+        var done = function (txt) {
+          var a = document.getElementById('f-addr');
+          if (a && txt && a.value.trim().length < 4) a.value = txt;
+          setMsg(txt ? 'تم — راجع العنوان وعدّله لو محتاج' : 'حددنا موقعك — كمّل تفاصيل العنوان بنفسك');
+          gps.disabled = false;
+        };
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&lat=' + lat + '&lon=' + lng, {
+          headers: { 'Accept': 'application/json' }, signal: ctrl ? ctrl.signal : undefined
+        }).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            clearTimeout(t);
+            var txt = d && d.display_name ? d.display_name.split(',').slice(0, 4).join('، ') : '';
+            done(txt);
+          })
+          .catch(function () { clearTimeout(t); done(''); });
+      }, function (e) {
+        gps.disabled = false;
+        var code = e && e.code;
+        if (code === 1) setMsg('لازم تسمح بالموقع من إعدادات المتصفح، أو اكتب العنوان بنفسك');
+        else if (code === 3) setMsg('خد وقت طويل في تحديد الموقع — جرّب تاني أو اكتب العنوان');
+        else setMsg('مش قادرين نحدد موقعك — اكتب العنوان بنفسك');
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    });
+  }
+
   function viewCart() {
     if (!cart.lines.length) {
       app.innerHTML = '<div class="empty"><div class="empty__ic">🧺</div><h2>السلة فاضية</h2><p>اختار محل وأضف طلبك.</p>' +
@@ -398,6 +432,7 @@
         '<p class="note">مش لازم حساب — تقدر تطلب كزائر. بالضغط على إتمام الطلب، الطلب بيتسجل وبيتبعت للمحل على واتساب أو يتصل بيه.</p>' +
       '</div></div>' + footer();
 
+    bindGps();
     Array.prototype.forEach.call(app.querySelectorAll('[data-qty]'), function (b) {
       b.addEventListener('click', function () { setQty(b.getAttribute('data-qty'), +b.getAttribute('data-d')); });
     });

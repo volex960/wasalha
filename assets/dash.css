@@ -92,3 +92,14 @@ html,body{max-width:100%;overflow-x:hidden}
   .tab{padding:9px 12px;font-size:12.5px}
   #ntfyBox *{overflow-wrap:anywhere}
 }
+
+/* محرر المنيو */
+.mg{border:1px solid #EFE6D8;border-radius:14px;padding:10px;margin-bottom:12px;background:#FDFBF7}
+.mg__h{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mg__name{flex:1;padding:10px;border:1px solid #E4D9C8;border-radius:10px;font:800 13.5px/1 inherit;background:#fff}
+.mg__del{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:10px;padding:9px 11px;font:800 13px/1 inherit;cursor:pointer}
+.mi{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.mi__n{flex:2;min-width:0;padding:10px;border:1px solid #E4D9C8;border-radius:10px;font:inherit;background:#fff}
+.mi__p{flex:0 0 84px;padding:10px;border:1px solid #E4D9C8;border-radius:10px;font:inherit;background:#fff;text-align:center}
+.mi__del{background:#fff;color:#B91C1C;border:1px solid #E4D9C8;border-radius:10px;padding:9px 10px;font:800 13px/1 inherit;cursor:pointer}
+.mg__add{width:100%;margin-top:4px;background:#fff;border:1px dashed #D9C9B2;border-radius:10px;padding:10px;font:700 12.5px/1 inherit;color:#8A6A45;cursor:pointer}

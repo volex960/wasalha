@@ -2309,7 +2309,7 @@ window.WASALHA_STORES = [
  {
   "id": "ice-roll",
   "name": "آيس رول",
-  "cat": "restaurants",
+  "cat": "cafes",
   "emoji": "🍦",
   "tint": "a",
   "desc": "آيس كريم رول وحلويات",
@@ -2320,8 +2320,72 @@ window.WASALHA_STORES = [
   "hoursText": "",
   "rating": 4.3,
   "ratingCount": 12,
-  "menu": [],
-  "menuNote": "المنيو بيتحدث — اطلب اللي تحبه واكتبه",
+  "menu": [
+   {
+    "s": "رولات كلاسيك",
+    "items": [
+     {
+      "n": "فانيليا",
+      "p": null
+     },
+     {
+      "n": "شوكولاتة",
+      "p": null
+     },
+     {
+      "n": "فراولة",
+      "p": null
+     },
+     {
+      "n": "مانجو",
+      "p": null
+     }
+    ]
+   },
+   {
+    "s": "رولات مميزة",
+    "items": [
+     {
+      "n": "أوريو",
+      "p": null
+     },
+     {
+      "n": "لوتس",
+      "p": null
+     },
+     {
+      "n": "نوتيلا",
+      "p": null
+     },
+     {
+      "n": "كيندر",
+      "p": null
+     }
+    ]
+   },
+   {
+    "s": "إضافات",
+    "items": [
+     {
+      "n": "صوص شوكولاتة",
+      "p": null
+     },
+     {
+      "n": "صوص كراميل",
+      "p": null
+     },
+     {
+      "n": "مكسرات",
+      "p": null
+     },
+     {
+      "n": "قطع بسكويت",
+      "p": null
+     }
+    ]
+   }
+  ],
+  "menuNote": "قائمة منشورة على «أكل مصر» — الأسعار تتأكد مع المحل",
   "whatsapp": null,
   "maps": "https://www.google.com/maps/search/?api=1&query=%D8%A2%D9%8A%D8%B3%20%D8%B1%D9%88%D9%84%20%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AA",
   "hours": {

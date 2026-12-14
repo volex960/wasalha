@@ -32,11 +32,11 @@
     if (b) b.addEventListener("click", function () { reloading = true; location.reload(); });
   }
 
+  // مفيش تحديث تلقائي خالص — بنعرض شريط والمستخدم يضغط «تحديث».
+  // (التحديث التلقائي كان بيمسح الفورم اللي بيتكتب فيه، زي تسجيل دخول المحل.)
   function reloadOnce() {
     if (reloading) return;
-    if (busy()) { banner(); return; }
-    reloading = true;
-    location.reload();
+    banner();
   }
 
   function watch(registration) {

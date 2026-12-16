@@ -3,6 +3,8 @@
   if (!('serviceWorker' in navigator)) return;
   var KEY = 'wasalha_build';
   var reg = null, reloading = false;
+  // هل الصفحة كانت متحكم فيها قبل التسجيل؟ (أول تثبيت مش تحديث)
+  var hadController = !!navigator.serviceWorker.controller;
 
   // ما نعملش reload لو المستخدم بيكتب في فورم (دخول محل، طلب، عنوان) — بنعرض شريط تحديث بدل كده
   function busy() {
@@ -29,7 +31,18 @@
       '<button id="wasalhaNewVerBtn" style="background:#fff;color:#C2410C;border:0;border-radius:10px;padding:8px 14px;font:800 13px/1 inherit;cursor:pointer">تحديث</button>';
     document.body.appendChild(d);
     var b = document.getElementById("wasalhaNewVerBtn");
-    if (b) b.addEventListener("click", function () { reloading = true; location.reload(); });
+    if (b) b.addEventListener("click", function () {
+      reloading = true;
+      // امسح الكاش قبل الـreload عشان الصفحة الجديدة متجيبش ملف قديم من الكاش
+      function go() { location.reload(); }
+      try {
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (ks) {
+            return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+          }).then(go, go);
+        } else go();
+      } catch (e) { go(); }
+    });
   }
 
   // مفيش تحديث تلقائي خالص — بنعرض شريط والمستخدم يضغط «تحديث».
@@ -37,6 +50,11 @@
   function reloadOnce() {
     if (reloading) return;
     banner();
+  }
+
+  // أي تحديث حقيقي: امسح البصمة القديمة عشان الفحص الجاي يخزّن الجديدة
+  function forgetStamp() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
   }
 
   function watch(registration) {
@@ -53,7 +71,8 @@
   }
 
   navigator.serviceWorker.addEventListener('controllerchange', function () {
-    // نسخة جديدة أخدت السيطرة → حدّث الصفحة مرة واحدة
+    // أول تثبيت (clients.claim) مش تحديث — مينفعش نعرض شريط تحديث للزائر الجديد
+    if (!hadController) return;
     reloadOnce();
   });
 
@@ -76,8 +95,8 @@
         if (prev && prev !== stamp) {
           try { localStorage.setItem(KEY, stamp); } catch (e) {}
           if (reg) { try { reg.update(); } catch (e) {} }
-          // لو فيه SW مسيطر، الـcontrollerchange هيعمل reload؛ وإلا نعملها هنا
-          if (!navigator.serviceWorker.controller) reloadOnce();
+          // نزّلت نسخة جديدة: اعرض الشريط فورًا (مش مستنيين تغيير الـservice worker)
+          reloadOnce();
           return;
         }
         try { localStorage.setItem(KEY, stamp); } catch (e) {}

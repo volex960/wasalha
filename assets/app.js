@@ -588,13 +588,14 @@
     fetchOwnerUid(s.id).then(function (uid) {
       order.shopUid = uid || '';
       // في ntfy بنبعت تنبيه خفيف بس (من غير اسم/تليفون/عنوان العميل — القناة عامة)
-      var ping = { id: no, storeId: s.id, storeName: s.name, total: order.total, at: order.createdAt };
-      // قناة كل محل لوحدها: اسم طويل عشوائي مشتق من uid المالك، ومفيش أي بيانات عميل عليها
+      // نص الإشعار: رقم الطلب والإجمالي بس — مفيش اسم/تليفون/عنوان على القناة العامة
+      var pingText = 'طلب جديد ' + no + '\n' + s.name + ' · ' + money(order.total) + '\nالدفع كاش عند الاستلام';
+      // قناة كل محل لوحدها: اسم مشتق من uid المالك
       var topic = order.shopUid ? orderTopic(order.shopUid) : CONFIG.logs.orders;
       return Promise.all([
         firestoreWrite(order),
         createTrack(order),
-        postLog(topic, JSON.stringify(ping), 'New order ' + no),
+        postLog(topic, pingText, 'طلب جديد ' + no),
         notifyNewOrder(order)
       ]);
     }).then(function () {
@@ -697,14 +698,15 @@
   // اسم قناة إشعارات المحل — نفس الاسم بيتحسب في لوحة المحل من نفس الـuid
   function orderTopic(uid) { return 'wasalha-kz-o-' + String(uid || '').toLowerCase(); }
 
+  // ناشر ntfy بـJSON: العنوان العربي بيتبعت صح (الهيدرز مش بتدعم UTF-8 بشكل موثوق)
   function postLog(topic, body, title) {
-    var url = CONFIG.logs.base + '/' + topic;
+    var url = CONFIG.logs.base;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
     return fetch(url, {
       method: 'POST',
-      body: body,
-      headers: { 'Title': title || 'New entry', 'Tags': 'bell' },
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: topic, title: title || 'وصلها', message: body, tags: ['bell'], priority: 4 }),
       signal: ctrl ? ctrl.signal : undefined
     }).catch(function () { return null; }).then(function (r) { clearTimeout(t); return r; });
   }

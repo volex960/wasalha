@@ -598,6 +598,8 @@
         notifyNewOrder(order)
       ]);
     }).then(function () {
+      // تنبيه صاحب المحل في الخلفية (رقم الطلب + الإجمالي بس)
+      try { if (window.WPush) window.WPush.order({ orderId: no, storeId: s.id, total: order.total, storeName: s.name }); } catch (e) {}
       cart = { storeId: null, lines: [] }; saveCart();
       location.hash = '#/done/' + no;
     });

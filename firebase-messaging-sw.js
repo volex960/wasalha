@@ -56,7 +56,7 @@ self.addEventListener('notificationclick', function (e) {
 });
 
 /* ---------- 2) الكاش والتحديث التلقائي ---------- */
-var CACHE = 'wasalha-v1';
+var CACHE = 'wasalha-v2';
 var CORE = ['./', 'index.html', 'assets/config.js', 'assets/catalog.js', 'assets/store-lib.js', 'assets/ui2.css', 'assets/app.js'];
 
 self.addEventListener('install', function (e) {

@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.0.2",
-  "build": "2026-12-14T11:18:30Z",
+  "versionCode": 4,
+  "versionName": "1.0.3",
+  "build": "2026-12-16T09:33:33Z",
   "apkUrl": "https://volex960.github.io/wasalha/assets/wasalha-1.0.1.apk",
-  "notes": "ربط المحل بالكتالوج + إصلاح تحديث الصفحة أثناء الكتابة"
+  "notes": "إصلاح شريط التحديث + تحديث الكاش + كتالوج نضيف وواتساب"
 }

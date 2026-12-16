@@ -30,11 +30,13 @@
     d.innerHTML = "<span>فيه نسخة جديدة من التطبيق</span>" +
       '<button id="wasalhaNewVerBtn" style="background:#fff;color:#C2410C;border:0;border-radius:10px;padding:8px 14px;font:800 13px/1 inherit;cursor:pointer">تحديث</button>';
     document.body.appendChild(d);
+    // ما نغطيش أزرار اللوحة: نسيب مساحة تحت بمقدار الشريط
+    try { document.body.style.paddingBottom = '84px'; } catch (e) {}
     var b = document.getElementById("wasalhaNewVerBtn");
     if (b) b.addEventListener("click", function () {
       reloading = true;
       // امسح الكاش قبل الـreload عشان الصفحة الجديدة متجيبش ملف قديم من الكاش
-      function go() { location.reload(); }
+      function go() { try { document.body.style.paddingBottom = ''; } catch (e) {} location.reload(); }
       try {
         if (window.caches && caches.keys) {
           caches.keys().then(function (ks) {

@@ -468,46 +468,68 @@
     var box = document.getElementById("ntfyBox");
     if (!box) return;
     var topic = "wasalha-kz-o-" + String(uid || "").toLowerCase();
+    var worker = ((window.WASALHA_CONFIG || {}).push || {}).worker || "";
     var st = (window.WPush && window.WPush.state()) || {};
     var on = !!st.ok;
     box.innerHTML = '<div class="card" style="margin:12px 0">' +
-      '<div style="font-weight:800;font-size:15px;margin-bottom:6px">إشعارات الموبايل (والموبايل مقفول)</div>' +
-      '<p class="muted" style="font-size:13px;margin:0 0 10px">فعّل الإشعارات على الجهاز ده، وهتلاقي تنبيه مع كل طلب جديد حتى لو الشاشة مقفولة. التنبيه فيه رقم الطلب والإجمالي بس — من غير بيانات العميل.</p>' +
-      '<button class="tb__btn" id="pushOn" type="button"' + (on ? ' disabled' : '') + '>' + (on ? 'الإشعارات شغالة على الجهاز ده ✅' : 'فعّل الإشعارات على الجهاز ده') + '</button>' +
-      '<p class="muted" id="pushMsg" style="font-size:12px;margin:8px 0 0"></p>' +
-      '<details style="margin-top:12px"><summary class="muted" style="font-size:12px;cursor:pointer">متصفح قديم؟ استخدم تطبيق ntfy بدلًا منها</summary>' +
-      '<div style="font:700 13px/1.7 monospace;direction:ltr;text-align:left;background:#FFF7EC;border:1px dashed #E4D9C8;border-radius:10px;padding:8px 10px;word-break:break-all;margin-top:8px">' + topic + '</div>' +
-      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' +
+      '<div style="font-weight:800;font-size:15px;margin-bottom:6px">إشعارات الطلبات على الموبايل</div>' +
+      '<p class="muted" style="font-size:13px;margin:0 0 10px">نزّل تطبيق <b>ntfy</b> من جوجل بلاي (مجاني)، واشترك في القناة اللي تحت. هتلاقي تنبيه على الموبايل مع كل طلب جديد حتى لو الشاشة مقفولة. التنبيه فيه رقم الطلب والإجمالي بس — من غير بيانات العميل.</p>' +
+      '<div style="font:700 13px/1.7 monospace;direction:ltr;text-align:left;background:#FFF7EC;border:1px dashed #E4D9C8;border-radius:10px;padding:8px 10px;word-break:break-all">' + topic + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
       '<button class="tb__btn" id="copyTopic" type="button">انسخ اسم القناة</button>' +
       '<a class="tb__btn" href="https://ntfy.sh/' + topic + '" target="_blank" rel="noopener">افتح القناة</a>' +
-      '</div></details></div>';
+      '<button class="tb__btn" id="pushTest" type="button">ابعت إشعار تجربة</button>' +
+      '</div>' +
+      '<p class="muted" id="pushMsg" style="font-size:12px;margin:8px 0 0"></p>' +
+      (worker ? '<div style="border-top:1px dashed #E4D9C8;margin-top:12px;padding-top:10px">' +
+        '<div style="font-weight:800;font-size:14px;margin-bottom:6px">إشعارات المتصفح (اختياري)</div>' +
+        '<p class="muted" style="font-size:12px;margin:0 0 8px">لو حابب إشعار جوه المتصفح نفسه من غير تطبيق: فعّلها على الجهاز ده.</p>' +
+        '<button class="tb__btn" id="pushOn" type="button"' + (on ? ' disabled' : '') + '>' + (on ? 'إشعارات المتصفح شغالة ✅' : 'فعّل إشعارات المتصفح') + '</button>' +
+        '</div>' : '') +
+      '</div>';
     var msg = document.getElementById("pushMsg");
-    var btn = document.getElementById("pushOn");
-    if (btn) btn.addEventListener("click", function () {
-      if (!window.WPush) { msg.textContent = "المتصفح ده مش بيدعم الإشعارات"; return; }
-      btn.disabled = true; msg.textContent = "بنجهز الإشعارات…";
-      window.WPush.register().then(function (r) {
-        if (r && r.ok) {
-          btn.textContent = "الإشعارات شغالة على الجهاز ده ✅";
-          msg.textContent = r.store ? "الجهاز اتسجل على محل: " + r.store : "الجهاز اتسجل، بس المحل مش مربوط بالكتالوج.";
-        } else {
-          btn.disabled = false;
-          var why = (r && r.reason) || "";
-          msg.textContent = why === "denied" ? "الإشعارات مرفوضة من إعدادات المتصفح — فعّلها من إعدادات الموقع."
-            : why === "no-worker" ? "خدمة الإشعارات لسه مش متظبطة."
-            : why === "unsupported" ? "المتصفح ده مش بيدعم الإشعارات في الخلفية."
-            : "مش قادر أفعّل الإشعارات دلوقتي (" + why + ").";
-        }
-      });
-    });
-    var b = document.getElementById("copyTopic");
-    if (b) b.addEventListener("click", function () {
+    var copyBtn = document.getElementById("copyTopic");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
       try {
         if (navigator.clipboard) navigator.clipboard.writeText(topic);
         toast("اتنسخ اسم القناة");
       } catch (e) { toast("انسخه بإيدك من فوق"); }
     });
+    var testBtn = document.getElementById("pushTest");
+    if (testBtn) testBtn.addEventListener("click", function () {
+      testBtn.disabled = true;
+      msg.textContent = "بنبعت…";
+      var base = "https://ntfy.sh";
+      fetch(base, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: topic, title: "إشعار تجربة من وصلها", message: "لو شفت الرسالة دي على موبايلك، يبقى الإشعارات شغالة ✅", tags: ["white_check_mark"], priority: 4 })
+      }).then(function (r) {
+        testBtn.disabled = false;
+        msg.textContent = r && r.ok
+          ? "اتبعت. استنى ثانية — لو مجاش تنبيه على الموبايل، اتأكد إنك مشترك في القناة فوق."
+          : "مش قادر أبعت دلوقتي — اتأكد من النت وجرب تاني.";
+      }).catch(function () {
+        testBtn.disabled = false;
+        msg.textContent = "مش قادر أبعت دلوقتي — اتأكد من النت وجرب تاني.";
+      });
+    });
+    var btn = document.getElementById("pushOn");
+    if (btn) btn.addEventListener("click", function () {
+      if (!window.WPush) { if (msg) msg.textContent = "المتصفح ده مش بيدعم الإشعارات"; return; }
+      btn.disabled = true; if (msg) msg.textContent = "بنجهز الإشعارات…";
+      window.WPush.register().then(function (r) {
+        if (r && r.ok) {
+          btn.textContent = "إشعارات المتصفح شغالة ✅";
+          if (msg) msg.textContent = r.store ? "الجهاز اتسجل على محل: " + r.store : "الجهاز اتسجل، بس المحل مش مربوط بالكتالوج.";
+        } else {
+          btn.disabled = false;
+          if (msg) msg.textContent = "مش قادر أفعّل إشعارات المتصفح دلوقتي (" + ((r && r.reason) || "خطأ") + ").";
+        }
+      });
+    });
   }
+
 
 
   // بيسجل صاحب المحل لمحله في مستند عام، عشان طلبات العملاء توصل له ولقناته

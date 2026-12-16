@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
+  "versionCode": 6,
   "versionName": "1.0.3",
-  "build": "2026-12-16T09:40:30Z",
+  "build": "2026-12-16T09:45:38Z",
   "apkUrl": "https://volex960.github.io/wasalha/assets/wasalha-1.0.1.apk",
-  "notes": "شريط التحديث مش بيغطي أزرار اللوحة + إصلاح ظهوره للزائر الجديد"
+  "notes": "إشعارات الطلبات على تطبيق ntfy لكل محل + نص عربي واضح"
 }

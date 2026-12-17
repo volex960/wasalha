@@ -801,7 +801,7 @@
       ? '<a class="btn btn--primary btn--block" href="' + esc(a.url) + '"' + (a.store ? ' target="_blank" rel="noopener"' : ' download') + '>' +
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>' +
         esc(a.label || 'حمّل التطبيق') + '</a>'
-      : '<button class="btn btn--ghost btn--block" disabled>' + esc(a.soon || 'قريبًا') + '</button>';
+      : '<a class="btn btn--primary btn--block" href="index.html">' + esc(a.soon || 'افتح وصلها من المتصفح') + '</a>';
     return '<div class="appdl">' +
       '<div class="appdl__t"><b>' + esc(a.label || 'حمّل التطبيق') + '</b>' +
       '<span>' + esc(a.note || '') + '</span></div>' + btn + '</div>';

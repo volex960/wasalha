@@ -1,125 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>وصلها — طلبات كفر الزيات</title>
-<meta name="description" content="وصلها: اطلب من مطاعم وكافيهات وصيدليات وأسواق كفر الزيات، والدفع كاش عند الاستلام.">
-<meta name="theme-color" content="#FF6E01">
-<meta property="og:title" content="وصلها — توصيل طلبات كفر الزيات">
-<meta property="og:description" content="مطاعم، كافيهات، صيدليات وأسواق كفر الزيات في مكان واحد. الدفع كاش عند الاستلام.">
-<meta property="og:image" content="assets/brand/app-icon-512.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/brand/app-icon-96.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/brand/app-icon-192.png">
-<link rel="stylesheet" href="assets/style.css?v=9">
-<link rel="stylesheet" href="assets/ui2.css?v=7">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصلها — انتقلت للنسخة الرسمية</title>
+<meta http-equiv="refresh" content="3;url=https://wasalha-platform-eg.web.app/">
+<style>
+body{margin:0;background:#fff7f2;color:#2a1d12;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
+display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;line-height:1.8}
+.box{max-width:420px;padding:28px 22px}
+.mark{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,#f7931e,#e2680a);margin:0 auto 16px;display:grid;place-items:center}
+h1{font-size:1.35rem;margin:0 0 8px}
+p{color:#8a7565;font-size:.95rem;margin:0 0 18px}
+a.btn{display:inline-block;background:linear-gradient(135deg,#f7931e,#e2680a);color:#fff;text-decoration:none;
+padding:14px 26px;border-radius:14px;font-weight:800}
+small{display:block;margin-top:18px;color:#8a7565}
+</style>
 </head>
 <body>
-<header class="hd">
-  <div class="hd__in">
-    <a class="hd__logo" href="index.html" aria-label="وصلها — الرئيسية">
-      <img src="assets/brand/bike.png" alt="">
-      <span><span class="hd__name">وصلها</span><span class="hd__sub">توصيل طلبات كفر الزيات</span></span>
-    </a>
-    <nav class="hd__nav" aria-label="القائمة الرئيسية">
-      <a href="index.html" data-nav="home">الرئيسية</a>
-      <a href="index.html#/c/pharmacies" data-nav="pharmacies">الصيدليات</a>
-      <a href="index.html#/c/retail" data-nav="retail">المحلات</a>
-      <a href="index.html#/c/markets" data-nav="markets">الأسواق</a>
-      <a href="index.html#/c/restaurants" data-nav="restaurants">المطاعم</a>
-      <a href="index.html#/c/cafes" data-nav="cafes">الكافيهات</a>
-      <a href="about.html">من نحن</a>
-      <a href="contact.html">اتصل بنا</a>
-      <a href="pricing.html">قائمة الأسعار</a>
-    </nav>
-    <div class="hd__act">
-      <a class="hd__acc" href="account.html">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-        حسابي
-      </a>
-      <button class="hd__ico" id="shareBtn" type="button" aria-label="مشاركة التطبيق">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-      </button>
-      <a class="hd__ico" href="#/cart" aria-label="السلة">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
-        <span class="hd__badge" id="badge" hidden>0</span>
-      </a>
-      <button class="hd__burger" id="burger" type="button" aria-label="القائمة"><span></span></button>
-    </div>
-  </div>
-</header>
-
-<div class="msheet" id="msheet">
-  <div class="msheet__bg" data-close></div>
-  <div class="msheet__box">
-    <div class="msheet__top"><span>القائمة</span><button class="msheet__x" data-close type="button" aria-label="إغلاق">✕</button></div>
-    <div class="msheet__list">
-      <a href="index.html" data-nav="home"><em>🏠</em>الرئيسية</a>
-      <a href="index.html#/c/pharmacies" data-nav="pharmacies"><em>💊</em>الصيدليات</a>
-      <a href="index.html#/c/retail" data-nav="retail"><em>🛍️</em>المحلات</a>
-      <a href="index.html#/c/markets" data-nav="markets"><em>🛒</em>الأسواق</a>
-      <a href="index.html#/c/restaurants" data-nav="restaurants"><em>🍗</em>المطاعم</a>
-      <a href="index.html#/c/cafes" data-nav="cafes"><em>☕</em>الكافيهات</a>
-      <a href="about.html"><em>ℹ️</em>من نحن</a>
-      <a href="contact.html"><em>📞</em>اتصل بنا</a>
-      <a href="pricing.html"><em>💵</em>قائمة الأسعار</a>
-    </div>
-    <div class="msheet__cta">
-      <a href="auth.html">إنشاء حساب</a>
-      <a href="auth.html" class="pri">تسجيل الدخول</a>
-    </div>
-    <div class="msheet__cta" style="grid-template-columns:1fr">
-      <a href="#" id="shareBtn2">🔗 مشاركة التطبيق</a>
-    </div>
-  </div>
+<div class="box">
+  <div class="mark"><svg viewBox="0 0 512 512" width="52" height="52"><g fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><circle cx="164" cy="360" r="46"/><circle cx="356" cy="360" r="46"/><path d="M164 360 h96 l44 -96 h68"/><path d="M372 264 l26 -44"/></g><rect x="286" y="188" width="112" height="80" rx="18" fill="#fff"/></svg></div>
+  <h1>وصلها انتقلت لمكانها الرسمي</h1>
+  <p>لو مفتحتش لوحدها، اضغط الزرار تحت.</p>
+  <a class="btn" href="https://wasalha-platform-eg.web.app/">افتح وصلها الرسمي</a>
+  <small>تصميم وتطوير VIZORA Creative Media</small>
 </div>
-
-<main id="app"></main>
-<div id="cartbar"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script src="assets/config.js?v=8"></script>
-<script src="assets/store-lib.js?v=18"></script>
-<script src="assets/catalog.js?v=12"></script>
-<script src="assets/banners.js?v=3"></script>
-<script>document.write('<scr'+'ipt src="assets/data.js?t='+Date.now()+'"></scr'+'ipt>');</script>
-<script src="assets/push.js?v=1"></script>
-<script src="assets/app.js?v=18"></script>
-<script>
-(function () {
-  var badge = document.getElementById('badge');
-  function sync() {
-    try {
-      var c = JSON.parse(localStorage.getItem('fs_cart') || '{}');
-      var n = (c.lines || []).reduce(function (a, l) { return a + l.qty; }, 0);
-      badge.textContent = n; badge.hidden = n === 0;
-    } catch (e) { badge.hidden = true; }
-  }
-  window.addEventListener('hashchange', sync);
-  setInterval(sync, 1200);
-  sync();
-
-  var sheet = document.getElementById('msheet');
-  function openSheet(){ sheet.classList.add('on'); document.body.style.overflow='hidden'; }
-  function closeSheet(){ sheet.classList.remove('on'); document.body.style.overflow=''; }
-  document.getElementById('burger').addEventListener('click', openSheet);
-  Array.prototype.forEach.call(sheet.querySelectorAll('[data-close]'), function (el) { el.addEventListener('click', closeSheet); });
-  Array.prototype.forEach.call(sheet.querySelectorAll('a'), function (a) { a.addEventListener('click', closeSheet); });
-
-  function share() {
-    var url = location.origin + '/wasalha/';
-    var data = { title: 'وصلها — توصيل طلبات كفر الزيات', text: 'اطلب من مطاعم وصيدليات وأسواق كفر الزيات والدفع كاش عند الاستلام.', url: url };
-    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
-    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function(){ alert('اتنسخ لينك وصلها — ابعته لأصحابك'); }).catch(function(){}); return; }
-    prompt('لينك وصلها:', url);
-  }
-  document.getElementById('shareBtn').addEventListener('click', share);
-  document.getElementById('shareBtn2').addEventListener('click', function (e) { e.preventDefault(); share(); });
-})();
-</script>
-<script src="assets/update.js?v=6"></script>
 </body>
 </html>
